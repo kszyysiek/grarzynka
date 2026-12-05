@@ -86,47 +86,47 @@ module frame(){
 }
 
 // ================= PŁYTA =================
+plate_cut = 130;      // płyta: linia podziału druku + jaskółcze ogony
+dt_y = [22, 60, 98];  // pozycje jaskółczych ogonów
+// siatka otworów montażowych pod garbem (zamiast słupków)
+grid_d = 3;            // średnica otworu
+grid_p = 12;           // rozstaw
+grid_checker = false;  // true = szachownica (co drugi otwór)
+grid_margin = 5;       // odstęp od ścianek garbu
+function in_rect(x,y,r,m) = x > r[0]-m && x < r[0]+r[2]+m && y > r[1]-m && y < r[1]+r[3]+m;
+function win_rect(w) = let(c=dpos(w[0],w[1]+w[3])) [c[0],c[1],w[2],w[3]];
+function grid_ok(x,y) =
+     !in_rect(x,y,win_rect(disp_fpc),2.5) && !in_rect(x,y,win_rect(disp_usb),2.5)
+  && min([for(h=disp_m3) let(c=dpos(h[0],h[1])) norm([x-c[0],y-c[1]])]) > 7
+  && abs(x-plate_cut) > 4
+  && min([for(t=dt_y) (x>plate_cut-2 && x<plate_cut+11) ? abs(y-t) : 99]) > 9;
+function grid_holes() = let(cx=hX+hW/2, cy=hY+hH/2,
+    x0=hX+hw+grid_margin, x1=hX+hW-hw-grid_margin, y0=hY+hw+grid_margin, y1=hY+hH-hw-grid_margin)
+  [ for(i=[-20:20]) for(j=[-20:20])
+      let(x=cx+i*grid_p, y=cy+j*grid_p)
+      if(x>x0 && x<x1 && y>y0 && y<y1 && (!grid_checker || (i+j)%2==0) && grid_ok(x,y)) [x,y] ];
+
 module plate(){
   difference(){
     union(){
       rrect(fW,fH,pT,fr);
-      // kołyska pod pakiet Pi+UPS
-      translate([hX+hw+st[0]-2, hY+hw+st[1]-2, pT]) difference(){
-        cube([stS[0]+4, stS[1]+4, 8]);
-        translate([2,2,-1]) cube([stS[0]+0.4, stS[1]+0.4, 10]);
-        translate([10,-1,-1]) cube([stS[0]-16, stS[1]+6, 12]);  // przejścia na taśmę/przewody
-      }
-      // szyny pod pakietem (kanał 3 mm na taśmę DSI i przewody zasilania)
-      for(dy=[6, stS[1]-10]) translate([hX+hw+st[0], hY+hw+st[1]+dy, pT]) cube([stS[0], 4, rail_h]);
-      translate([hX+hw, hY+hw, pT]) {
-        // słupki pod opaski pakietu
-        for(t=straps) for(b=[[-5.4,-0.2],[stS[1]+0.2,stS[1]+5.4]])
-          translate([st[0]+t[2], st[1]+b[0], 0]) cube([t[3]-t[2], b[1]-b[0], strap_post_h]);
-        // dociski płytek radiowych
-        for(b=plate_boards){
-          for(p=corner_posts(b)) translate([p[0],p[1],0]) cylinder(d=cp_d, h=b[4]+pcb);
-          for(p=corner_pads(b)) translate([p[0],p[1],0]) cube([3,3,b[4]]);
-        }
-      }
       // słupki pod wkładki M3 garbu
       for(e=ear_pos()) translate([hX+e[0], hY+e[1], pT]) cylinder(d=8, h=ear_z);
     }
-    // otwory: opaski M2.5, dociski M2.5, wkładki M3 garbu
-    translate([hX+hw, hY+hw, pT]) {
-      for(h=strap_holes()) translate([h[0],h[1],strap_post_h-8]) cylinder(d=2.2,h=9);
-      for(b=plate_boards) for(p=corner_posts(b)) translate([p[0],p[1],b[4]+pcb-8]) cylinder(d=2.2,h=9);
-    }
     for(e=ear_pos()) translate([hX+e[0], hY+e[1], pT+ear_z-5.5]) cylinder(d=4.2, h=6);
+    // siatka otworów Ø3 / 12
+    for(g=grid_holes()) translate([g[0],g[1],-1]) cylinder(d=grid_d, h=pT+2, $fn=24);
     // śruby do ramki (stożkowe M2.5)
     for(p=frame_screws) translate([p[0],p[1],-1]){ cylinder(d=2.8,h=pT+2); translate([0,0,pT-0.4]) cylinder(d1=2.8,d2=5.4,h=1.41); }
-    // okno nad złączem taśmy DSI ekranu
-    let(c=dpos(disp_fpc[0],disp_fpc[1]+disp_fpc[3])) translate([c[0],c[1],-1]) rrect(disp_fpc[2],disp_fpc[3],pT+12,2);  // przez szyny i kołyskę
-    // okno nad portem USB ekranu
-    let(c=dpos(disp_usb[0],disp_usb[1]+disp_usb[3])) translate([c[0],c[1],-1]) rrect(disp_usb[2],disp_usb[3],pT+12,2);
-    // śruby M3 do otworów ekranu (łeb stożkowy od strony garbu)
+    // okno A (taśma)
+    let(c=dpos(disp_fpc[0],disp_fpc[1]+disp_fpc[3])) translate([c[0],c[1],-1]) rrect(disp_fpc[2],disp_fpc[3],pT+2,2);
+    // okno B (USB ekranu)
+    let(c=dpos(disp_usb[0],disp_usb[1]+disp_usb[3])) translate([c[0],c[1],-1]) rrect(disp_usb[2],disp_usb[3],pT+2,2);
+    // śruby M3 do ekranu (łeb stożkowy od strony garbu) + dystans 4 mm
     for(h=disp_m3) let(c=dpos(h[0],h[1])) translate([c[0],c[1],-1]){ cylinder(d=3.4,h=pT+2); translate([0,0,pT+1-1.6]) cylinder(d1=3.4,d2=6.6,h=1.61); }
   }
 }
+echo(str("Siatka: ", len(grid_holes()), " otworów"));
 
 // ================= GARB =================
 module hump(){
@@ -227,10 +227,8 @@ module electronics(){
 
 // ================= PODZIAŁ NA 2 CZĘŚCI (mniejszy stół) =================
 frame_cut = fW/2;     // ramka: cięcie na środku + kołki ustalające
-plate_cut = 130;      // płyta: cięcie przesunięte względem ramki + jaskółcze ogony
 pin_d = 2.0;          // otwór na kołek z filamentu 1.75 mm (lub pręt 2 mm)
 clr = 0.15;           // luz na połączeniu
-dt_y = [22, 60, 98];  // pozycje jaskółczych ogonów
 module dt_region(extra=0){   // obszar lewej części płyty
   translate([-1,-1,-1]) cube([plate_cut+1+extra, fH+2, 50]);
   for(y=dt_y) translate([plate_cut,y,-1]) linear_extrude(50)

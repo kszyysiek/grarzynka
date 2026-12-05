@@ -27,6 +27,24 @@ hW, hH = 172, 88
 hX, hY = (fW-hW)/2, (fH-hH)/2
 ears = [(hX+x, hY+y) for x in (22, 86, 150) for y in (-4.5, hH+4.5)]
 plate_cut = 130
+dt_y = [22, 60, 98]
+grid_d, grid_p, grid_margin, hw = 3, 12, 5, 2.2
+def win_rect(w): c = dpos(w[0], w[1]+w[3]); return (c[0], c[1], w[2], w[3])
+def in_rect(x, y, r, m): return r[0]-m < x < r[0]+r[2]+m and r[1]-m < y < r[1]+r[3]+m
+def grid_holes():
+    cx, cy = hX+hW/2, hY+hH/2
+    x0, x1, y0, y1 = hX+hw+grid_margin, hX+hW-hw-grid_margin, hY+hw+grid_margin, hY+hH-hw-grid_margin
+    out = []
+    for i in range(-20, 21):
+        for j in range(-20, 21):
+            x, y = cx+i*grid_p, cy+j*grid_p
+            if not (x0 < x < x1 and y0 < y < y1): continue
+            if in_rect(x, y, win_rect(fpc), 2.5) or in_rect(x, y, win_rect(usb), 2.5): continue
+            if min(((x-dpos(*h)[0])**2 + (y-dpos(*h)[1])**2)**0.5 for h in disp_m3) <= 7: continue
+            if abs(x-plate_cut) <= 4: continue
+            if plate_cut-2 < x < plate_cut+11 and min(abs(y-t) for t in dt_y) <= 9: continue
+            out.append((x, y))
+    return out
 
 LW = 0.9
 DIM = dict(color="#1f4fa0", lw=0.6)
@@ -74,7 +92,7 @@ def holes_rows(holes):
 # =============================== PŁYTA ===============================
 def plate_sheet():
     fig = sheet("PŁYTA TYLNA", f"Widok od strony garbu (od tyłu). Grubość {pT} mm. Punkt 0,0 = lewy dolny róg. "
-                "Pokazane tylko: 2 okna + otwory na śruby. E1–E4: śruba M3 + dystans 4 mm między płytą a ekranem.")
+                "2 okna, otwory na śruby i siatka Ø3 co 12 pod garbem. E1–E4: śruba M3 + dystans 4 mm.")
     ax = fig.add_axes([0.04, 0.12, 0.6, 0.78]); ax.set_aspect("equal"); ax.axis("off")
     ax.set_xlim(-30, fW+15); ax.set_ylim(-35, fH+25)
     rrect(ax, 0, 0, fW, fH, fr, lw=1.3)
@@ -110,6 +128,14 @@ def plate_sheet():
         holes.append((f"G{i+1}", x, y, "słupek Ø8 h5, otwór Ø4.2 – wkładka M3 garbu"))
     for n, x, y, _ in holes:
         if n[0] in "REG": ax.text(x+2.8, y+2.8, n, fontsize=6.5, color="#a00")
+    # siatka
+    gh = grid_holes()
+    for x, y in gh: ax.add_patch(Circle((x, y), grid_d/2, fc="#fff7d6", ec="#806000", lw=0.5))
+    cx, cy = hX+hW/2, hY+hH/2
+    ax.plot([cx], [cy], marker="+", color="#806000", ms=8)
+    hdim(ax, cx, cx+grid_p, cy, cy-7, f"{grid_p}")
+    vdim(ax, cy, cy+grid_p, cx+grid_p, cx+grid_p+5, f"{grid_p}")
+    holes.append(("S", cx, cy, f"siatka {len(gh)}× Ø{grid_d} co {grid_p} (od tego punktu, środek garbu)"))
     # wymiary gabarytowe
     hdim(ax, 0, fW, 0, -14, f"{fW:.2f}")
     vdim(ax, 0, fH, 0, -14, f"{fH:.2f}")
