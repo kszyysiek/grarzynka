@@ -10,8 +10,9 @@ OUT = os.path.dirname(os.path.abspath(__file__))
 
 # ---- parametry (jak w obudowa_v2.scad) ----
 dW, dH = 192.96, 110.76
-fw, lip, lipT, dT = 5, 2, 1.6, 14
-fW, fH, fD = dW + 0.6 + 2*fw, dH + 0.6 + 2*fw, lipT + dT
+spacer = 3.4
+fw, lip, lipT, dT = 5, 2, 1.6, round(10 + spacer, 2)
+fW, fH, fD = dW + 0.6 + 2*fw, dH + 0.6 + 2*fw, round(lipT + dT, 2)
 fr = 4
 pT = 3
 off = fw + 0.3                       # krawędź ekranu względem krawędzi ramki/płyty
@@ -92,7 +93,7 @@ def holes_rows(holes):
 # =============================== PŁYTA ===============================
 def plate_sheet():
     fig = sheet("PŁYTA TYLNA", f"Widok od strony garbu (od tyłu). Grubość {pT} mm. Punkt 0,0 = lewy dolny róg. "
-                "Od spodu (strona ekranu): dystanse 4 mm pod E1–E4 i G1–G6. Drukować stroną garbu do stołu.")
+                f"Od spodu (strona ekranu): dystanse {spacer} mm pod E1–E4 i G1–G6. Drukować stroną garbu do stołu.")
     ax = fig.add_axes([0.04, 0.12, 0.6, 0.78]); ax.set_aspect("equal"); ax.axis("off")
     ax.set_xlim(-30, fW+15); ax.set_ylim(-35, fH+25)
     rrect(ax, 0, 0, fW, fH, fr, lw=1.3)
@@ -122,10 +123,10 @@ def plate_sheet():
     for i, (sx, sy) in enumerate(disp_m3):
         x, y = dpos(sx, sy)
         ax.add_patch(Circle((x, y), 1.7, fc="white", ec="black", lw=LW)); ax.add_patch(Circle((x, y), 3.3, fc="none", ec="black", lw=0.4))
-        holes.append((f"E{i+1}", x, y, "Ø3.4 stożek Ø6.6 + dystans Ø7×4 od spodu – M3 do ekranu"))
+        holes.append((f"E{i+1}", x, y, f"Ø3.4 stożek Ø6.6 + dystans Ø7×{spacer} od spodu – M3 do ekranu"))
     for i, (x, y) in enumerate(ears):
         ax.add_patch(Circle((x, y), 4, fc="#f3e3e3", ec="#a55", lw=0.6)); ax.add_patch(Circle((x, y), 2.1, fc="white", ec="black", lw=LW))
-        holes.append((f"G{i+1}", x, y, "słupek Ø8×4 od spodu, otwór Ø4.2 – wkładka M3 garbu"))
+        holes.append((f"G{i+1}", x, y, f"słupek Ø8×{spacer} od spodu, otwór Ø4.2 – wkładka M3 garbu"))
     for n, x, y, _ in holes:
         if n[0] in "REG": ax.text(x+2.8, y+2.8, n, fontsize=6.5, color="#a00")
     # siatka
@@ -187,8 +188,8 @@ def frame_sheet():
 
 # =============================== RAMKA – BOKI ===============================
 def frame_side_sheet():
-    dispT = dT - 4   # grubość ekranu (założona) – reszta to dystanse 4 mm
-    fig = sheet("RAMKA – WIDOKI Z BOKU", f"Wysokość boku {fD} mm = rant {lipT} + ekran {dispT} (do zmierzenia!) + dystanse 4. Ścianki pełne, bez wycięć.")
+    dispT = round(dT - spacer, 2)
+    fig = sheet("RAMKA – WIDOKI Z BOKU", f"Wysokość boku {fD} mm = rant {lipT} + ekran {dispT} + dystanse {spacer}. Ścianki pełne, bez wycięć.")
     # widok z dołu (długi bok)
     ax = fig.add_axes([0.04, 0.62, 0.92, 0.26]); ax.set_aspect("equal"); ax.axis("off")
     ax.set_title("Widok A – dolny / górny bok (przód ramki na dole)", fontsize=9, loc="left")
@@ -213,14 +214,14 @@ def frame_side_sheet():
     ax.add_patch(Rectangle((fw, 0), lip, lipT, fc="#ccc", ec="black", lw=LW, hatch="//"))
     ax.text(fw/2, fD/2, "ramka", rotation=90, fontsize=7, ha="center", va="center")
     ax.add_patch(Rectangle((fw+0.3, lipT), 34, dispT, fc="#dfe9f7", ec="#1f4fa0", lw=0.8))
-    ax.text(fw+18, lipT+dispT/2, f"ekran {dispT} mm\n(zmierz z płytką!)", fontsize=7, ha="center", va="center")
+    ax.text(fw+18, lipT+dispT/2, f"ekran {dispT} mm\n(z płytką)", fontsize=7, ha="center", va="center")
     ax.add_patch(Rectangle((fw+14, lipT+dispT), 7, 4, fc="#ffe9b3", ec="black", lw=0.8))
-    ax.text(fw+28, lipT+dispT+2, "dystans 4", fontsize=7, ha="left", va="center")
+    ax.text(fw+28, lipT+dispT+2, f"dystans {spacer}", fontsize=7, ha="left", va="center")
     ax.add_patch(Rectangle((0, fD), fw+36, pT, fc="#d7ecd7", ec="black", lw=0.8))
     ax.text(fw+18, fD+pT/2, f"płyta {pT}", fontsize=7, ha="center", va="center")
     vdim(ax, 0, lipT, -1, -4, f"{lipT}")
     vdim(ax, lipT, lipT+dispT, -1, -4, f"{dispT}")
-    vdim(ax, lipT+dispT, fD, -1, -4, "4")
+    vdim(ax, lipT+dispT, fD, -1, -4, f"{spacer}")
     vdim(ax, 0, fD, -1, -10, f"{fD}")
     vdim(ax, fD, fD+pT, fw+36, fw+39, f"{pT}")
     hdim(ax, 0, fw, fD+pT, fD+pT+4, f"{fw}")

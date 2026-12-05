@@ -9,7 +9,7 @@ show_hump = true;   // ukryj garb, żeby zobaczyć wnętrze
 $fn = 36;
 // ---------- ekran ----------
 dW = 192.96; dH = 110.76;
-dT = 14;            // szkło+panel (10) + PCB z tyłu ekranu (~4)
+dT = 10 + 3.4;      // ekran z płytką (10) + dystans do płyty (3.4)
 aaL = 19.56; aaT = 11.56; aaB = 13.56;
 // ---------- ramka ----------
 fw  = 5;            // ścianka ramki (śruby M2.5 od tyłu)
@@ -19,7 +19,7 @@ fW = dW + 0.6 + 2*fw;  fH = dH + 0.6 + 2*fw;  fD = lipT + dT;
 fr = 4;
 // ---------- tył ekranu (wg rysunku OSOYOO, widok od tyłu: x od lewej, y od góry) ----------
 disp_m3   = [[32.0,20.9],[158.3,20.9],[32.0,87.0],[158.3,87.0]];   // otwory M3 ekranu (rozstaw 126.3 x 66.1)
-spacer_h  = 4;     // dystans między płytą a ekranem (śruby E1–E4)
+spacer_h  = 3.4;   // dystans między płytą a ekranem (śruby E1–E4)
 disp_fpc  = [31, 42, 20, 110.76-42-40];  // okno A (zmierzone: 31..51 od lewej, 42 od góry, 40 od dołu)
 disp_usb  = [56, 85.6, 18, 24];   // okno B USB (zmierzone: 56..74 od lewej)  // okno na port USB ekranu – od gniazda do dolnej krawędzi (miejsce na wtyczkę)
 usb_notch = [56, 18, 7.6];       // wycięcie w dolnej ściance ramki: x od lewej (widok od tyłu), szer., głęb. od tyłu
@@ -110,7 +110,7 @@ module plate(){
   difference(){
     union(){
       rrect(fW,fH,pT,fr);
-      // od strony ekranu: dystanse 4 mm pod śruby ekranu E1–E4
+      // od strony ekranu: dystanse 3.4 mm pod śruby ekranu E1–E4
       for(h=disp_m3) let(c=dpos(h[0],h[1])) translate([c[0],c[1],-spacer_h]) cylinder(d=7, h=spacer_h+0.01);
       // od strony ekranu: słupki pod wkładki M3 garbu (też opierają się o ekran)
       for(e=ear_pos()) translate([hX+e[0], hY+e[1], -spacer_h]) cylinder(d=8, h=spacer_h+0.01);
@@ -125,7 +125,7 @@ module plate(){
     let(c=dpos(disp_fpc[0],disp_fpc[1]+disp_fpc[3])) translate([c[0],c[1],-1]) rrect(disp_fpc[2],disp_fpc[3],pT+2,2);
     // okno B (USB ekranu)
     let(c=dpos(disp_usb[0],disp_usb[1]+disp_usb[3])) translate([c[0],c[1],-1]) rrect(disp_usb[2],disp_usb[3],pT+2,2);
-    // śruby M3 do ekranu (łeb stożkowy od strony garbu) + dystans 4 mm
+    // śruby M3 do ekranu (łeb stożkowy od strony garbu) + dystans 3.4 mm
     for(h=disp_m3) let(c=dpos(h[0],h[1])) translate([c[0],c[1],-spacer_h-1]){ cylinder(d=3.4,h=spacer_h+pT+2); translate([0,0,spacer_h+pT+1-1.6]) cylinder(d1=3.4,d2=6.6,h=1.61); }
   }
 }
