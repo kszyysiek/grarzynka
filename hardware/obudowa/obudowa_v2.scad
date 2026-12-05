@@ -18,7 +18,7 @@ lipT = 1.6;
 fW = dW + 0.6 + 2*fw;  fH = dH + 0.6 + 2*fw;  fD = lipT + dT;
 fr = 4;
 // ---------- tył ekranu (wg rysunku OSOYOO, widok od tyłu: x od lewej, y od góry) ----------
-disp_m3   = [[32.0,20.9],[159.3,20.9],[32.0,87.0],[159.3,87.0]];   // otwory M3 ekranu (rozstaw 127.3 x 66.1)
+disp_m3   = [[32.0,20.9],[158.3,20.9],[32.0,87.0],[158.3,87.0]];   // otwory M3 ekranu (rozstaw 126.3 x 66.1)
 spacer_h  = 4;     // dystans między płytą a ekranem (śruby E1–E4)
 disp_fpc  = [31, 42, 20, 110.76-42-40];  // okno A (zmierzone: 31..51 od lewej, 42 od góry, 40 od dołu)
 disp_usb  = [56, 85.6, 18, 24];   // okno B USB (zmierzone: 56..74 od lewej)  // okno na port USB ekranu – od gniazda do dolnej krawędzi (miejsce na wtyczkę)
