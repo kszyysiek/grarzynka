@@ -72,7 +72,7 @@ function ear_pos() = [ for(x=ear_x) for(y=[-ear_l/2, hH+ear_l/2]) [x,y] ];
 
 // ================= RAMKA =================
 frame_screws = [[fw/2+0.3,fH*0.25],[fw/2+0.3,fH*0.75],[fW-fw/2-0.3,fH*0.25],[fW-fw/2-0.3,fH*0.75],
-                [fW*0.2,fw/2+0.3],[fW*0.45,fw/2+0.3],[fW*0.6,fw/2+0.3],[fW*0.8,fw/2+0.3],   // 0.45: z dala od wycięcia USB
+                [fW*0.2,fw/2+0.3],[fW*0.4,fw/2+0.3],[fW*0.6,fw/2+0.3],[fW*0.8,fw/2+0.3],
                 [fW*0.2,fH-fw/2-0.3],[fW*0.4,fH-fw/2-0.3],[fW*0.6,fH-fw/2-0.3],[fW*0.8,fH-fw/2-0.3]];
 module frame(){
   difference(){
@@ -80,8 +80,6 @@ module frame(){
     translate([fw,fw,lipT]) cube([dW+0.6,dH+0.6,fD]);                 // gniazdo ekranu
     translate([fw+lip,fw+lip,-1]) cube([dW+0.6-2*lip,dH+0.6-2*lip,lipT+2]); // okno
     for(p=frame_screws) translate([p[0],p[1],fD-10]) cylinder(d=2.2,h=11); // M2.5 pilot
-    // wycięcie w dolnej ściance na kabel USB ekranu (otwarte od tyłu)
-    translate([fw+0.3+usb_notch[0], -1, fD-usb_notch[2]]) cube([usb_notch[1], fw+2, usb_notch[2]+1]);
   }
 }
 
@@ -89,7 +87,7 @@ module frame(){
 plate_cut = 130;      // płyta: linia podziału druku + jaskółcze ogony
 dt_y = [22, 60, 98];  // pozycje jaskółczych ogonów
 // siatka otworów montażowych pod garbem (zamiast słupków)
-grid_d = 3;            // średnica otworu
+grid_d = 2.7;            // średnica otworu
 grid_p = 12;           // rozstaw
 grid_checker = false;  // true = szachownica (co drugi otwór)
 grid_margin = 5;       // odstęp od ścianek garbu

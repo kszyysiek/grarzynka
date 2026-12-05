@@ -29,7 +29,7 @@ hX, hY = (fW-hW)/2, (fH-hH)/2
 ears = [(hX+x, hY+y) for x in (22, 86, 150) for y in (-4.5, hH+4.5)]
 plate_cut = 130
 dt_y = [22, 60, 98]
-grid_d, grid_p, grid_margin, hw = 3, 12, 5, 2.2
+grid_d, grid_p, grid_margin, hw = 2.7, 12, 5, 2.2
 def win_rect(w): c = dpos(w[0], w[1]+w[3]); return (c[0], c[1], w[2], w[3])
 def in_rect(x, y, r, m): return r[0]-m < x < r[0]+r[2]+m and r[1]-m < y < r[1]+r[3]+m
 def grid_holes():
