@@ -18,7 +18,7 @@ off = fw + 0.3                       # krawędź ekranu względem krawędzi ramk
 def dpos(x, y): return (off + x, off + dH - y)   # rysunek ekranu (od lewej / od góry) -> płyta
 
 frame_screws = [(fw/2+0.3, fH*0.25), (fw/2+0.3, fH*0.75), (fW-fw/2-0.3, fH*0.25), (fW-fw/2-0.3, fH*0.75)] + \
-               [(fW*k, fw/2+0.3) for k in (0.2, 0.45, 0.6, 0.8)] + [(fW*k, fH-fw/2-0.3) for k in (0.2, 0.4, 0.6, 0.8)]
+               [(fW*k, fw/2+0.3) for k in (0.2, 0.4, 0.6, 0.8)] + [(fW*k, fH-fw/2-0.3) for k in (0.2, 0.4, 0.6, 0.8)]
 disp_m3 = [(32.0, 20.9), (158.3, 20.9), (32.0, 87.0), (158.3, 87.0)]
 fpc = (31, 42, 20, 110.76-42-40)       # x od lewej, y od góry, szer., wys. (widok od tyłu)
 usb = (56, 85.6, 18, 24)
@@ -149,7 +149,7 @@ def plate_sheet():
 
 # =============================== RAMKA ===============================
 def frame_sheet():
-    fig = sheet("RAMKA EKRANU", f"Widok od tyłu (strona płyty). Wysokość {fD} mm. Punkt 0,0 = lewy dolny róg.")
+    fig = sheet("RAMKA EKRANU", f"Widok od tyłu (strona płyty). Wysokość {fD} mm. Ramka pełna, bez wycięcia USB. Punkt 0,0 = lewy dolny róg.")
     ax = fig.add_axes([0.03, 0.30, 0.6, 0.62]); ax.set_aspect("equal"); ax.axis("off")
     ax.set_xlim(-30, fW+15); ax.set_ylim(-30, fH+22)
     rrect(ax, 0, 0, fW, fH, fr, lw=1.3)
@@ -158,12 +158,7 @@ def frame_sheet():
     ax.text(fW/2, fH/2+6, "okno (przód)", ha="center", fontsize=8, color="#666")
     ax.text(fW/2, fH/2-2, f"{dW+0.6-2*lip:.2f} × {dH+0.6-2*lip:.2f}", ha="center", fontsize=8, color="#666")
     ax.text(fw+3, fw+dH-4, f"gniazdo ekranu {dW+0.6:.2f} × {dH+0.6:.2f}, głęb. {dT}", fontsize=7)
-    # wycięcie USB
-    nx = off + usb_notch[0]
-    ax.add_patch(Rectangle((nx, 0), usb_notch[1], fw, fc="#dfe9f7", ec="black", lw=LW))
-    ax.text(nx+usb_notch[1]/2, -6, "wycięcie USB", fontsize=7, ha="center")
-    hdim(ax, 0, nx, 0, -18, f"{nx:.1f}")
-    hdim(ax, nx, nx+usb_notch[1], fw, fw+8, f"{usb_notch[1]}")
+    ax.text(fW/2, -8, "ścianki pełne – bez wycięć", fontsize=7.5, ha="center", color="#a00")
     # linia podziału
     ax.plot([fW/2, fW/2], [-3, fH+3], color="#2a2", lw=0.8, ls="-.")
     ax.text(fW/2, fH+5, f"podział druku X={fW/2:.2f} (kołki Ø2 w ściankach)", fontsize=7, color="#2a2", ha="center")
@@ -184,10 +179,8 @@ def frame_sheet():
     ax2.add_patch(Rectangle((fw, 0), lip, lipT, fc="#ddd", ec="black", lw=LW))
     ax2.add_patch(Rectangle((fw, lipT), 25, 10, fc="none", ec="#888", lw=0.6, ls="--"))
     ax2.text(fw+13, lipT+5, "szkło/panel ekranu", fontsize=7, color="#888", ha="center")
-    ax2.add_patch(Rectangle((-0.01, fD-usb_notch[2]), fw, usb_notch[2], fc="#dfe9f7", ec="black", lw=0.6, ls=":"))
     vdim(ax2, 0, fD, 0, -5, f"{fD}")
     vdim(ax2, 0, lipT, fw+lip, fw+lip+4, f"{lipT}")
-    vdim(ax2, fD-usb_notch[2], fD, fw, fw+10, f"{usb_notch[2]} (USB)")
     hdim(ax2, 0, fw, fD, fD+3, f"{fw}")
     table(fig, [0.66, 0.30, 0.32, 0.62], ["", "X", "Y", "opis"], holes_rows(holes), "Otwory w tylnej krawędzi ramki")
     return fig
