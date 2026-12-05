@@ -71,7 +71,7 @@ function ear_pos() = [ for(x=ear_x) for(y=[-ear_l/2, hH+ear_l/2]) [x,y] ];
 
 // ================= RAMKA =================
 frame_screws = [[fw/2+0.3,fH*0.25],[fw/2+0.3,fH*0.75],[fW-fw/2-0.3,fH*0.25],[fW-fw/2-0.3,fH*0.75],
-                [fW*0.2,fw/2+0.3],[fW*0.4,fw/2+0.3],[fW*0.6,fw/2+0.3],[fW*0.8,fw/2+0.3],
+                [fW*0.2,fw/2+0.3],[fW*0.45,fw/2+0.3],[fW*0.6,fw/2+0.3],[fW*0.8,fw/2+0.3],   // 0.45: z dala od wycięcia USB
                 [fW*0.2,fH-fw/2-0.3],[fW*0.4,fH-fw/2-0.3],[fW*0.6,fH-fw/2-0.3],[fW*0.8,fH-fw/2-0.3]];
 module frame(){
   difference(){

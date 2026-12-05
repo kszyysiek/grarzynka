@@ -1,0 +1,203 @@
+"""Rysunki techniczne (2D, wymiary w mm) ramki i płyty – wartości liczone z parametrów obudowa_v2.scad."""
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+from matplotlib.patches import FancyBboxPatch, Rectangle, Circle
+from matplotlib.backends.backend_pdf import PdfPages
+import os
+
+OUT = os.path.dirname(os.path.abspath(__file__))
+
+# ---- parametry (jak w obudowa_v2.scad) ----
+dW, dH = 192.96, 110.76
+fw, lip, lipT, dT = 5, 2, 1.6, 14
+fW, fH, fD = dW + 0.6 + 2*fw, dH + 0.6 + 2*fw, lipT + dT
+fr = 4
+pT = 3
+off = fw + 0.3                       # krawędź ekranu względem krawędzi ramki/płyty
+def dpos(x, y): return (off + x, off + dH - y)   # rysunek ekranu (od lewej / od góry) -> płyta
+
+frame_screws = [(fw/2+0.3, fH*0.25), (fw/2+0.3, fH*0.75), (fW-fw/2-0.3, fH*0.25), (fW-fw/2-0.3, fH*0.75)] + \
+               [(fW*k, fw/2+0.3) for k in (0.2, 0.45, 0.6, 0.8)] + [(fW*k, fH-fw/2-0.3) for k in (0.2, 0.4, 0.6, 0.8)]
+disp_m3 = [(32.0, 20.9), (160.3, 20.9), (32.0, 87.0), (160.3, 87.0)]
+fpc = (82, 19, 31, 27)       # x od lewej, y od góry, szer., wys. (widok od tyłu)
+usb = (54, 85.6, 22, 24)
+usb_notch = (54, 22, 7.6)
+hW, hH = 172, 88
+hX, hY = (fW-hW)/2, (fH-hH)/2
+ears = [(hX+x, hY+y) for x in (22, 86, 150) for y in (-4.5, hH+4.5)]
+plate_cut = 130
+
+LW = 0.9
+DIM = dict(color="#1f4fa0", lw=0.6)
+TXT = dict(color="#1f4fa0", fontsize=7, ha="center", va="center",
+           bbox=dict(fc="white", ec="none", pad=0.6))
+
+def hdim(ax, x1, x2, y, ylevel, label=None):
+    """wymiar poziomy między x1 a x2, liniami pomocniczymi od y do ylevel"""
+    for x in (x1, x2):
+        ax.plot([x, x], [y, ylevel + (1.5 if ylevel > y else -1.5)], **DIM)
+    ax.annotate("", (x1, ylevel), (x2, ylevel), arrowprops=dict(arrowstyle="<|-|>", mutation_scale=7, **DIM))
+    ax.text((x1+x2)/2, ylevel, label or f"{abs(x2-x1):.1f}", **TXT)
+
+def vdim(ax, y1, y2, x, xlevel, label=None):
+    for y in (y1, y2):
+        ax.plot([x, xlevel + (1.5 if xlevel > x else -1.5)], [y, y], **DIM)
+    ax.annotate("", (xlevel, y1), (xlevel, y2), arrowprops=dict(arrowstyle="<|-|>", mutation_scale=7, **DIM))
+    ax.text(xlevel, (y1+y2)/2, label or f"{abs(y2-y1):.1f}", rotation=90, **TXT)
+
+def rrect(ax, x, y, w, h, r=0, **kw):
+    kw.setdefault("fc", "none"); kw.setdefault("ec", "black"); kw.setdefault("lw", LW)
+    ax.add_patch(FancyBboxPatch((x+r, y+r), w-2*r, h-2*r, boxstyle=f"round,pad={r}", **kw))
+
+def sheet(title, sub):
+    fig = plt.figure(figsize=(16.54, 11.69))   # A3 poziomo
+    fig.text(0.02, 0.965, title, fontsize=16, weight="bold")
+    fig.text(0.02, 0.94, sub, fontsize=9, color="#444")
+    fig.text(0.98, 0.015, "Wymiary w mm · tolerancja ±0.2 · obudowa_v2.scad", fontsize=8, ha="right", color="#666")
+    return fig
+
+def table(fig, rect, header, rows, title):
+    ax = fig.add_axes(rect); ax.axis("off")
+    ax.set_title(title, fontsize=10, loc="left", weight="bold")
+    cw = [0.09, 0.1, 0.1, 0.71] if len(header) == 4 else [0.3, 0.1, 0.1, 0.1, 0.1, 0.3]
+    t = ax.table(cellText=rows, colLabels=header, loc="upper left", cellLoc="center", colLoc="center", colWidths=cw)
+    t.auto_set_font_size(False); t.set_fontsize(8); t.scale(1, 1.25)
+    for (r, c), cell in t.get_celld().items():
+        cell.set_linewidth(0.4)
+        if r == 0: cell.set_facecolor("#e8eef8"); cell.set_text_props(weight="bold")
+    return ax
+
+def holes_rows(holes):
+    return [[h[0], f"{h[1]:.1f}", f"{h[2]:.1f}", h[3]] for h in holes]
+
+# =============================== PŁYTA ===============================
+def plate_sheet():
+    fig = sheet("PŁYTA TYLNA", f"Widok od strony garbu (od tyłu). Grubość {pT} mm. Punkt 0,0 = lewy dolny róg. "
+                "Pokazane tylko: 2 okna + otwory na śruby.")
+    ax = fig.add_axes([0.04, 0.12, 0.6, 0.78]); ax.set_aspect("equal"); ax.axis("off")
+    ax.set_xlim(-30, fW+15); ax.set_ylim(-35, fH+25)
+    rrect(ax, 0, 0, fW, fH, fr, lw=1.3)
+    # kontur ekranu (pomocniczo)
+    ax.add_patch(Rectangle((off, off), dW, dH, fc="none", ec="#999", lw=0.6, ls=(0, (4, 3))))
+    ax.text(off+3, off+dH-4, "obrys ekranu (pod płytą)", fontsize=7, color="#888")
+    # obrys garbu (pomocniczo)
+    ax.add_patch(Rectangle((hX, hY), hW, hH, fc="none", ec="#c77", lw=0.6, ls=(0, (2, 2))))
+    ax.text(hX+2, hY+2, "obrys garbu", fontsize=7, color="#c77")
+    # linia podziału
+    ax.plot([plate_cut, plate_cut], [-3, fH+3], color="#2a2", lw=0.8, ls="-.")
+    ax.text(plate_cut, fH+6, f"podział druku X={plate_cut}", fontsize=7, color="#2a2", ha="center")
+    # okna
+    holes = []
+    for name, (x, y, w, h), lab in (("A", fpc, "okno taśmy DSI"), ("B", usb, "okno USB ekranu")):
+        px, py = dpos(x, y+h)
+        rrect(ax, px, py, w, h, 2, fc="#dfe9f7", lw=1.1)
+        ax.text(px+w/2, py+h/2, f"{name}\n{lab}\n{w}×{h}", fontsize=7, ha="center", va="center")
+        holes.append((name, px, py, f"okno {w}×{h} (lewy dolny róg), R2"))
+    hdim(ax, *(lambda p: (p[0], p[0]+fpc[2]))(dpos(fpc[0], fpc[1])), dpos(0, fpc[1])[1], dpos(0, fpc[1])[1]+6)
+    vdim(ax, dpos(0, fpc[1]+fpc[3])[1], dpos(0, fpc[1])[1], dpos(fpc[0]+fpc[2], 0)[0], dpos(fpc[0]+fpc[2], 0)[0]+6)
+    hdim(ax, dpos(usb[0], 0)[0], dpos(usb[0]+usb[2], 0)[0], dpos(0, usb[1])[1], dpos(0, usb[1])[1]+6)
+    # otwory
+    for i, (x, y) in enumerate(frame_screws):
+        ax.add_patch(Circle((x, y), 1.4, fc="white", ec="black", lw=LW)); ax.add_patch(Circle((x, y), 2.7, fc="none", ec="black", lw=0.4))
+        holes.append((f"R{i+1}", x, y, "Ø2.8 stożek Ø5.4 – M2.5 do ramki"))
+    for i, (sx, sy) in enumerate(disp_m3):
+        x, y = dpos(sx, sy)
+        ax.add_patch(Circle((x, y), 1.7, fc="white", ec="black", lw=LW)); ax.add_patch(Circle((x, y), 3.3, fc="none", ec="black", lw=0.4))
+        holes.append((f"E{i+1}", x, y, "Ø3.4 stożek Ø6.6 – M3 do ekranu"))
+    for i, (x, y) in enumerate(ears):
+        ax.add_patch(Circle((x, y), 4, fc="#f3e3e3", ec="#a55", lw=0.6)); ax.add_patch(Circle((x, y), 2.1, fc="white", ec="black", lw=LW))
+        holes.append((f"G{i+1}", x, y, "słupek Ø8 h5, otwór Ø4.2 – wkładka M3 garbu"))
+    for n, x, y, _ in holes:
+        if n[0] in "REG": ax.text(x+2.8, y+2.8, n, fontsize=6.5, color="#a00")
+    # wymiary gabarytowe
+    hdim(ax, 0, fW, 0, -14, f"{fW:.2f}")
+    vdim(ax, 0, fH, 0, -14, f"{fH:.2f}")
+    hdim(ax, 0, off, fH, fH+10, f"{off:.1f}")
+    # rozstaw otworów ekranu
+    e1, e2, e3 = dpos(*disp_m3[2]), dpos(*disp_m3[3]), dpos(*disp_m3[0])
+    hdim(ax, e1[0], e2[0], e1[1], e1[1]-22, f"{e2[0]-e1[0]:.1f}")
+    vdim(ax, e1[1], e3[1], e2[0], e2[0]+18, f"{e3[1]-e1[1]:.1f}")
+    table(fig, [0.66, 0.12, 0.32, 0.78], ["", "X", "Y", "opis"], holes_rows(holes), "Tabela otworów (od lewego dolnego rogu)")
+    return fig
+
+# =============================== RAMKA ===============================
+def frame_sheet():
+    fig = sheet("RAMKA EKRANU", f"Widok od tyłu (strona płyty). Wysokość {fD} mm. Punkt 0,0 = lewy dolny róg.")
+    ax = fig.add_axes([0.03, 0.30, 0.6, 0.62]); ax.set_aspect("equal"); ax.axis("off")
+    ax.set_xlim(-30, fW+15); ax.set_ylim(-30, fH+22)
+    rrect(ax, 0, 0, fW, fH, fr, lw=1.3)
+    ax.add_patch(Rectangle((fw, fw), dW+0.6, dH+0.6, fc="#f2f2f2", ec="black", lw=LW))
+    ax.add_patch(Rectangle((fw+lip, fw+lip), dW+0.6-2*lip, dH+0.6-2*lip, fc="white", ec="black", lw=LW, ls="--"))
+    ax.text(fW/2, fH/2+6, "okno (przód)", ha="center", fontsize=8, color="#666")
+    ax.text(fW/2, fH/2-2, f"{dW+0.6-2*lip:.2f} × {dH+0.6-2*lip:.2f}", ha="center", fontsize=8, color="#666")
+    ax.text(fw+3, fw+dH-4, f"gniazdo ekranu {dW+0.6:.2f} × {dH+0.6:.2f}, głęb. {dT}", fontsize=7)
+    # wycięcie USB
+    nx = off + usb_notch[0]
+    ax.add_patch(Rectangle((nx, 0), usb_notch[1], fw, fc="#dfe9f7", ec="black", lw=LW))
+    ax.text(nx+usb_notch[1]/2, -6, "wycięcie USB", fontsize=7, ha="center")
+    hdim(ax, 0, nx, 0, -18, f"{nx:.1f}")
+    hdim(ax, nx, nx+usb_notch[1], fw, fw+8, f"{usb_notch[1]}")
+    # linia podziału
+    ax.plot([fW/2, fW/2], [-3, fH+3], color="#2a2", lw=0.8, ls="-.")
+    ax.text(fW/2, fH+5, f"podział druku X={fW/2:.2f} (kołki Ø2 w ściankach)", fontsize=7, color="#2a2", ha="center")
+    holes = []
+    for i, (x, y) in enumerate(frame_screws):
+        ax.add_patch(Circle((x, y), 1.1, fc="white", ec="black", lw=LW))
+        ax.text(x+2, y+2, f"R{i+1}", fontsize=6.5, color="#a00")
+        holes.append((f"R{i+1}", x, y, "Ø2.2 głęb. 10 – wkręt M2.5"))
+    hdim(ax, 0, fW, 0, -26, f"{fW:.2f}")
+    vdim(ax, 0, fH, 0, -14, f"{fH:.2f}")
+    hdim(ax, 0, fw, fH, fH+12, f"{fw}")
+    hdim(ax, fw, fw+lip, fH-fw, fH+12, f"{lip}")
+    # przekrój dolnej ścianki
+    ax2 = fig.add_axes([0.05, 0.05, 0.55, 0.22]); ax2.set_aspect("equal"); ax2.axis("off")
+    ax2.set_title("Przekrój A-A (dolna ścianka, przód na dole)", fontsize=9, loc="left")
+    ax2.set_xlim(-12, 40); ax2.set_ylim(-6, fD+6)
+    ax2.add_patch(Rectangle((0, 0), fw, fD, fc="#ddd", ec="black", lw=LW))
+    ax2.add_patch(Rectangle((fw, 0), lip, lipT, fc="#ddd", ec="black", lw=LW))
+    ax2.add_patch(Rectangle((fw, lipT), 25, 10, fc="none", ec="#888", lw=0.6, ls="--"))
+    ax2.text(fw+13, lipT+5, "szkło/panel ekranu", fontsize=7, color="#888", ha="center")
+    ax2.add_patch(Rectangle((-0.01, fD-usb_notch[2]), fw, usb_notch[2], fc="#dfe9f7", ec="black", lw=0.6, ls=":"))
+    vdim(ax2, 0, fD, 0, -5, f"{fD}")
+    vdim(ax2, 0, lipT, fw+lip, fw+lip+4, f"{lipT}")
+    vdim(ax2, fD-usb_notch[2], fD, fw, fw+10, f"{usb_notch[2]} (USB)")
+    hdim(ax2, 0, fw, fD, fD+3, f"{fw}")
+    table(fig, [0.66, 0.30, 0.32, 0.62], ["", "X", "Y", "opis"], holes_rows(holes), "Otwory w tylnej krawędzi ramki")
+    return fig
+
+# =============================== EKRAN – DO SPRAWDZENIA ===============================
+def display_sheet():
+    fig = sheet("EKRAN OSOYOO 7\" – WYMIARY DO SPRAWDZENIA",
+                "Widok od tyłu. Wymiary od LEWEJ i od GÓRNEJ krawędzi szkła. Odczytane ze zdjęcia rysunku – zmierz i popraw w tabeli.")
+    ax = fig.add_axes([0.04, 0.10, 0.6, 0.8]); ax.set_aspect("equal"); ax.axis("off")
+    ax.set_xlim(-30, dW+20); ax.set_ylim(-25, dH+25)
+    ax.add_patch(Rectangle((0, 0), dW, dH, fc="#f7f7f7", ec="black", lw=1.3))
+    T = lambda x, y: (x, dH - y)       # od góry -> układ rysunku
+    rows = []
+    for i, (x, y) in enumerate(disp_m3):
+        p = T(x, y); ax.add_patch(Circle(p, 1.5, fc="white", ec="black", lw=LW)); ax.text(p[0]+2.5, p[1]+2.5, f"E{i+1}", fontsize=7, color="#a00")
+        rows.append([f"E{i+1} otwór M3", f"{x:.1f}", f"{y:.1f}", "", "", "______"])
+    for name, (x, y, w, h) in (("A złącze taśmy", fpc), ("B gniazdo USB", usb)):
+        p = T(x, y+h); ax.add_patch(Rectangle(p, w, h, fc="#dfe9f7", ec="black", lw=LW))
+        ax.text(p[0]+w/2, p[1]+h/2, name.split()[0], fontsize=9, ha="center", va="center")
+        rows.append([name, f"{x:.1f}", f"{y:.1f}", f"{w}", f"{h}", "______"])
+    e = [T(*disp_m3[0]), T(*disp_m3[1]), T(*disp_m3[2])]
+    hdim(ax, 0, e[0][0], dH, dH+8, f"{disp_m3[0][0]:.1f}")
+    hdim(ax, e[0][0], e[1][0], dH, dH+8, f"{disp_m3[1][0]-disp_m3[0][0]:.1f}")
+    vdim(ax, e[0][1], dH, dW, dW+8, f"{disp_m3[0][1]:.1f}")
+    vdim(ax, e[2][1], e[0][1], dW, dW+8, f"{disp_m3[2][1]-disp_m3[0][1]:.1f}")
+    hdim(ax, 0, fpc[0], T(0, fpc[1])[1], T(0, fpc[1])[1]+5, f"{fpc[0]}")
+    hdim(ax, 0, usb[0], T(0, usb[1])[1], T(0, usb[1])[1]+5, f"{usb[0]}")
+    hdim(ax, 0, dW, 0, -12, f"{dW}")
+    vdim(ax, 0, dH, 0, -12, f"{dH}")
+    table(fig, [0.66, 0.10, 0.32, 0.8], ["element", "X", "Y", "szer.", "wys.", "zmierzone"], rows,
+          "Do sprawdzenia suwmiarką")
+    return fig
+
+figs = [("1_ramka", frame_sheet()), ("2_plyta", plate_sheet()), ("3_ekran_do_sprawdzenia", display_sheet())]
+with PdfPages(os.path.join(OUT, "rysunki.pdf")) as pdf:
+    for name, f in figs:
+        f.savefig(os.path.join(OUT, f"{name}.png"), dpi=130)
+        pdf.savefig(f)
+print("ok")
