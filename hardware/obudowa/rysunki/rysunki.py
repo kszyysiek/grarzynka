@@ -185,6 +185,48 @@ def frame_sheet():
     table(fig, [0.66, 0.30, 0.32, 0.62], ["", "X", "Y", "opis"], holes_rows(holes), "Otwory w tylnej krawędzi ramki")
     return fig
 
+# =============================== RAMKA – BOKI ===============================
+def frame_side_sheet():
+    dispT = dT - 4   # grubość ekranu (założona) – reszta to dystanse 4 mm
+    fig = sheet("RAMKA – WIDOKI Z BOKU", f"Wysokość boku {fD} mm = rant {lipT} + ekran {dispT} (do zmierzenia!) + dystanse 4. Ścianki pełne, bez wycięć.")
+    # widok z dołu (długi bok)
+    ax = fig.add_axes([0.04, 0.62, 0.92, 0.26]); ax.set_aspect("equal"); ax.axis("off")
+    ax.set_title("Widok A – dolny / górny bok (przód ramki na dole)", fontsize=9, loc="left")
+    ax.set_xlim(-25, fW+15); ax.set_ylim(-22, fD+14)
+    ax.add_patch(Rectangle((0, 0), fW, fD, fc="#eee", ec="black", lw=1.2))
+    ax.plot([fW/2, fW/2], [-3, fD+3], color="#2a2", lw=0.8, ls="-.")
+    ax.text(fW/2, fD+6, "podział druku", fontsize=7, color="#2a2", ha="center")
+    hdim(ax, 0, fW, 0, -14, f"{fW:.2f}")
+    vdim(ax, 0, fD, 0, -12, f"{fD}")
+    # widok z boku (krótki bok)
+    ax = fig.add_axes([0.04, 0.30, 0.40, 0.28]); ax.set_aspect("equal"); ax.axis("off")
+    ax.set_title("Widok B – lewy / prawy bok", fontsize=9, loc="left")
+    ax.set_xlim(-25, fH+12); ax.set_ylim(-22, fD+12)
+    ax.add_patch(Rectangle((0, 0), fH, fD, fc="#eee", ec="black", lw=1.2))
+    hdim(ax, 0, fH, 0, -14, f"{fH:.2f}")
+    vdim(ax, 0, fD, 0, -12, f"{fD}")
+    # przekrój powiększony – układ warstw
+    ax = fig.add_axes([0.50, 0.05, 0.46, 0.53]); ax.set_aspect("equal"); ax.axis("off")
+    ax.set_title("Przekrój C-C – co siedzi w ramce (powiększony, przód na dole)", fontsize=9, loc="left")
+    ax.set_xlim(-14, 42); ax.set_ylim(-5, fD+pT+8)
+    ax.add_patch(Rectangle((0, 0), fw, fD, fc="#ccc", ec="black", lw=LW, hatch="//"))
+    ax.add_patch(Rectangle((fw, 0), lip, lipT, fc="#ccc", ec="black", lw=LW, hatch="//"))
+    ax.text(fw/2, fD/2, "ramka", rotation=90, fontsize=7, ha="center", va="center")
+    ax.add_patch(Rectangle((fw+0.3, lipT), 34, dispT, fc="#dfe9f7", ec="#1f4fa0", lw=0.8))
+    ax.text(fw+18, lipT+dispT/2, f"ekran {dispT} mm\n(zmierz z płytką!)", fontsize=7, ha="center", va="center")
+    ax.add_patch(Rectangle((fw+14, lipT+dispT), 7, 4, fc="#ffe9b3", ec="black", lw=0.8))
+    ax.text(fw+28, lipT+dispT+2, "dystans 4", fontsize=7, ha="left", va="center")
+    ax.add_patch(Rectangle((0, fD), fw+36, pT, fc="#d7ecd7", ec="black", lw=0.8))
+    ax.text(fw+18, fD+pT/2, f"płyta {pT}", fontsize=7, ha="center", va="center")
+    vdim(ax, 0, lipT, -1, -4, f"{lipT}")
+    vdim(ax, lipT, lipT+dispT, -1, -4, f"{dispT}")
+    vdim(ax, lipT+dispT, fD, -1, -4, "4")
+    vdim(ax, 0, fD, -1, -10, f"{fD}")
+    vdim(ax, fD, fD+pT, fw+36, fw+39, f"{pT}")
+    hdim(ax, 0, fw, fD+pT, fD+pT+4, f"{fw}")
+    hdim(ax, fw, fw+lip, 0, -3, f"{lip}")
+    return fig
+
 # =============================== EKRAN – DO SPRAWDZENIA ===============================
 def display_sheet():
     fig = sheet("EKRAN OSOYOO 7\" – WYMIARY DO SPRAWDZENIA",
@@ -214,7 +256,7 @@ def display_sheet():
           "Do sprawdzenia suwmiarką")
     return fig
 
-figs = [("1_ramka", frame_sheet()), ("2_plyta", plate_sheet()), ("3_ekran_do_sprawdzenia", display_sheet())]
+figs = [("1_ramka", frame_sheet()), ("1b_ramka_boki", frame_side_sheet()), ("2_plyta", plate_sheet()), ("3_ekran_do_sprawdzenia", display_sheet())]
 with PdfPages(os.path.join(OUT, "rysunki.pdf")) as pdf:
     for name, f in figs:
         f.savefig(os.path.join(OUT, f"{name}.png"), dpi=130)
