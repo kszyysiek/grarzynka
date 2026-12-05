@@ -251,6 +251,7 @@ else if(part=="frame_R") frame_R();
 else if(part=="plate_L") plate_L();
 else if(part=="plate_R") plate_R();
 else if(part=="strap") strap(0);
+else if(part=="tulejki") for(i=[0:1],j=[0:1]) translate([i*12,j*12,0]) difference(){ cylinder(d=7,h=spacer_h,$fn=48); translate([0,0,-1]) cylinder(d=3.4,h=spacer_h+2,$fn=32); }
 else if(part=="plate") plate();
 else if(part=="hump") hump();
 else rotate([90,0,0]) {
