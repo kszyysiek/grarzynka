@@ -20,9 +20,9 @@ def dpos(x, y): return (off + x, off + dH - y)   # rysunek ekranu (od lewej / od
 frame_screws = [(fw/2+0.3, fH*0.25), (fw/2+0.3, fH*0.75), (fW-fw/2-0.3, fH*0.25), (fW-fw/2-0.3, fH*0.75)] + \
                [(fW*k, fw/2+0.3) for k in (0.2, 0.45, 0.6, 0.8)] + [(fW*k, fH-fw/2-0.3) for k in (0.2, 0.4, 0.6, 0.8)]
 disp_m3 = [(32.0, 20.9), (160.3, 20.9), (32.0, 87.0), (160.3, 87.0)]
-fpc = (42, 48, 12, 110.76-96)       # x od lewej, y od góry, szer., wys. (widok od tyłu)
-usb = (54, 85.6, 18, 24)
-usb_notch = (54, 18, 7.6)
+fpc = (31, 42, 20, 110.76-42-40)       # x od lewej, y od góry, szer., wys. (widok od tyłu)
+usb = (56, 85.6, 18, 24)
+usb_notch = (56, 18, 7.6)
 hW, hH = 172, 88
 hX, hY = (fW-hW)/2, (fH-hH)/2
 ears = [(hX+x, hY+y) for x in (22, 86, 150) for y in (-4.5, hH+4.5)]
