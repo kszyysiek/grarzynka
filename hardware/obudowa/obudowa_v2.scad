@@ -67,7 +67,7 @@ straps = [[10,16, 2,10], [72,78, 78,86]];
 strap_post_h = 10;
 function strap_holes() = [ for(t=straps) for(y=[-2.9, stS[1]+2.8]) [st[0]+(t[2]+t[3])/2, st[1]+y] ];
 // ucha garbu (śruby M3 od zewnątrz w wkładki w płycie)
-ear_x = [22, 86, 150]; ear_l = 9; ear_w = 11; ear_z = 5; ear_t = 4;
+ear_x = [22, 86, 150]; ear_l = 9; ear_w = 11; ear_z = 0; ear_t = 4;
 function ear_pos() = [ for(x=ear_x) for(y=[-ear_l/2, hH+ear_l/2]) [x,y] ];
 
 // ================= RAMKA =================
@@ -110,10 +110,13 @@ module plate(){
   difference(){
     union(){
       rrect(fW,fH,pT,fr);
-      // słupki pod wkładki M3 garbu
-      for(e=ear_pos()) translate([hX+e[0], hY+e[1], pT]) cylinder(d=8, h=ear_z);
+      // od strony ekranu: dystanse 4 mm pod śruby ekranu E1–E4
+      for(h=disp_m3) let(c=dpos(h[0],h[1])) translate([c[0],c[1],-spacer_h]) cylinder(d=7, h=spacer_h+0.01);
+      // od strony ekranu: słupki pod wkładki M3 garbu (też opierają się o ekran)
+      for(e=ear_pos()) translate([hX+e[0], hY+e[1], -spacer_h]) cylinder(d=8, h=spacer_h+0.01);
     }
-    for(e=ear_pos()) translate([hX+e[0], hY+e[1], pT+ear_z-5.5]) cylinder(d=4.2, h=6);
+    // wkładki M3 garbu – wciskane od strony garbu, dół zamknięty 1 mm
+    for(e=ear_pos()) translate([hX+e[0], hY+e[1], -spacer_h+1]) cylinder(d=4.2, h=spacer_h+pT);
     // siatka otworów Ø3 / 12
     for(g=grid_holes()) translate([g[0],g[1],-1]) cylinder(d=grid_d, h=pT+2, $fn=24);
     // śruby do ramki (stożkowe M2.5)
@@ -123,7 +126,7 @@ module plate(){
     // okno B (USB ekranu)
     let(c=dpos(disp_usb[0],disp_usb[1]+disp_usb[3])) translate([c[0],c[1],-1]) rrect(disp_usb[2],disp_usb[3],pT+2,2);
     // śruby M3 do ekranu (łeb stożkowy od strony garbu) + dystans 4 mm
-    for(h=disp_m3) let(c=dpos(h[0],h[1])) translate([c[0],c[1],-1]){ cylinder(d=3.4,h=pT+2); translate([0,0,pT+1-1.6]) cylinder(d1=3.4,d2=6.6,h=1.61); }
+    for(h=disp_m3) let(c=dpos(h[0],h[1])) translate([c[0],c[1],-spacer_h-1]){ cylinder(d=3.4,h=spacer_h+pT+2); translate([0,0,spacer_h+pT+1-1.6]) cylinder(d1=3.4,d2=6.6,h=1.61); }
   }
 }
 echo(str("Siatka: ", len(grid_holes()), " otworów"));
@@ -230,8 +233,8 @@ frame_cut = fW/2;     // ramka: cięcie na środku + kołki ustalające
 pin_d = 2.0;          // otwór na kołek z filamentu 1.75 mm (lub pręt 2 mm)
 clr = 0.15;           // luz na połączeniu
 module dt_region(extra=0){   // obszar lewej części płyty
-  translate([-1,-1,-1]) cube([plate_cut+1+extra, fH+2, 50]);
-  for(y=dt_y) translate([plate_cut,y,-1]) linear_extrude(50)
+  translate([-1,-1,-10]) cube([plate_cut+1+extra, fH+2, 60]);
+  for(y=dt_y) translate([plate_cut,y,-10]) linear_extrude(60)
     offset(delta=extra) polygon([[-1,-4],[0,-4],[8,-6.5],[8,6.5],[0,4],[-1,4]]);
 }
 module frame_pins(){
@@ -248,7 +251,6 @@ else if(part=="frame_R") frame_R();
 else if(part=="plate_L") plate_L();
 else if(part=="plate_R") plate_R();
 else if(part=="strap") strap(0);
-else if(part=="spacer") difference(){ cylinder(d=7,h=spacer_h,$fn=48); translate([0,0,-1]) cylinder(d=3.4,h=spacer_h+2,$fn=32); }
 else if(part=="plate") plate();
 else if(part=="hump") hump();
 else rotate([90,0,0]) {

@@ -92,7 +92,7 @@ def holes_rows(holes):
 # =============================== PŁYTA ===============================
 def plate_sheet():
     fig = sheet("PŁYTA TYLNA", f"Widok od strony garbu (od tyłu). Grubość {pT} mm. Punkt 0,0 = lewy dolny róg. "
-                "2 okna, otwory na śruby i siatka Ø3 co 12 pod garbem. E1–E4: śruba M3 + dystans 4 mm.")
+                "Od spodu (strona ekranu): dystanse 4 mm pod E1–E4 i G1–G6. Drukować stroną garbu do stołu.")
     ax = fig.add_axes([0.04, 0.12, 0.6, 0.78]); ax.set_aspect("equal"); ax.axis("off")
     ax.set_xlim(-30, fW+15); ax.set_ylim(-35, fH+25)
     rrect(ax, 0, 0, fW, fH, fr, lw=1.3)
@@ -122,10 +122,10 @@ def plate_sheet():
     for i, (sx, sy) in enumerate(disp_m3):
         x, y = dpos(sx, sy)
         ax.add_patch(Circle((x, y), 1.7, fc="white", ec="black", lw=LW)); ax.add_patch(Circle((x, y), 3.3, fc="none", ec="black", lw=0.4))
-        holes.append((f"E{i+1}", x, y, "Ø3.4 stożek Ø6.6 – M3 do ekranu + dystans 4"))
+        holes.append((f"E{i+1}", x, y, "Ø3.4 stożek Ø6.6 + dystans Ø7×4 od spodu – M3 do ekranu"))
     for i, (x, y) in enumerate(ears):
         ax.add_patch(Circle((x, y), 4, fc="#f3e3e3", ec="#a55", lw=0.6)); ax.add_patch(Circle((x, y), 2.1, fc="white", ec="black", lw=LW))
-        holes.append((f"G{i+1}", x, y, "słupek Ø8 h5, otwór Ø4.2 – wkładka M3 garbu"))
+        holes.append((f"G{i+1}", x, y, "słupek Ø8×4 od spodu, otwór Ø4.2 – wkładka M3 garbu"))
     for n, x, y, _ in holes:
         if n[0] in "REG": ax.text(x+2.8, y+2.8, n, fontsize=6.5, color="#a00")
     # siatka
