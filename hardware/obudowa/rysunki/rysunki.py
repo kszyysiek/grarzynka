@@ -20,9 +20,9 @@ def dpos(x, y): return (off + x, off + dH - y)   # rysunek ekranu (od lewej / od
 frame_screws = [(fw/2+0.3, fH*0.25), (fw/2+0.3, fH*0.75), (fW-fw/2-0.3, fH*0.25), (fW-fw/2-0.3, fH*0.75)] + \
                [(fW*k, fw/2+0.3) for k in (0.2, 0.45, 0.6, 0.8)] + [(fW*k, fH-fw/2-0.3) for k in (0.2, 0.4, 0.6, 0.8)]
 disp_m3 = [(32.0, 20.9), (160.3, 20.9), (32.0, 87.0), (160.3, 87.0)]
-fpc = (82, 19, 31, 27)       # x od lewej, y od góry, szer., wys. (widok od tyłu)
-usb = (54, 85.6, 22, 24)
-usb_notch = (54, 22, 7.6)
+fpc = (42, 48, 12, 110.76-96)       # x od lewej, y od góry, szer., wys. (widok od tyłu)
+usb = (54, 85.6, 18, 24)
+usb_notch = (54, 18, 7.6)
 hW, hH = 172, 88
 hX, hY = (fW-hW)/2, (fH-hH)/2
 ears = [(hX+x, hY+y) for x in (22, 86, 150) for y in (-4.5, hH+4.5)]
@@ -92,8 +92,8 @@ def plate_sheet():
     for name, (x, y, w, h), lab in (("A", fpc, "okno taśmy DSI"), ("B", usb, "okno USB ekranu")):
         px, py = dpos(x, y+h)
         rrect(ax, px, py, w, h, 2, fc="#dfe9f7", lw=1.1)
-        ax.text(px+w/2, py+h/2, f"{name}\n{lab}\n{w}×{h}", fontsize=7, ha="center", va="center")
-        holes.append((name, px, py, f"okno {w}×{h} (lewy dolny róg), R2"))
+        ax.text(px+w/2, py+h/2, f"{name}\n{w:g}×{h:g}", fontsize=7, ha="center", va="center")
+        holes.append((name, px, py, f"{lab} {w:g}×{h:g} (lewy dolny róg), R2"))
     hdim(ax, *(lambda p: (p[0], p[0]+fpc[2]))(dpos(fpc[0], fpc[1])), dpos(0, fpc[1])[1], dpos(0, fpc[1])[1]+6)
     vdim(ax, dpos(0, fpc[1]+fpc[3])[1], dpos(0, fpc[1])[1], dpos(fpc[0]+fpc[2], 0)[0], dpos(fpc[0]+fpc[2], 0)[0]+6)
     hdim(ax, dpos(usb[0], 0)[0], dpos(usb[0]+usb[2], 0)[0], dpos(0, usb[1])[1], dpos(0, usb[1])[1]+6)
@@ -178,10 +178,10 @@ def display_sheet():
     for i, (x, y) in enumerate(disp_m3):
         p = T(x, y); ax.add_patch(Circle(p, 1.5, fc="white", ec="black", lw=LW)); ax.text(p[0]+2.5, p[1]+2.5, f"E{i+1}", fontsize=7, color="#a00")
         rows.append([f"E{i+1} otwór M3", f"{x:.1f}", f"{y:.1f}", "", "", "______"])
-    for name, (x, y, w, h) in (("A złącze taśmy", fpc), ("B gniazdo USB", usb)):
+    for name, (x, y, w, h) in (("A taśma (nowe)", fpc), ("B gniazdo USB", usb)):
         p = T(x, y+h); ax.add_patch(Rectangle(p, w, h, fc="#dfe9f7", ec="black", lw=LW))
         ax.text(p[0]+w/2, p[1]+h/2, name.split()[0], fontsize=9, ha="center", va="center")
-        rows.append([name, f"{x:.1f}", f"{y:.1f}", f"{w}", f"{h}", "______"])
+        rows.append([name, f"{x:.1f}", f"{y:.1f}", f"{w:g}", f"{h:.2f}", "✓ zmierzone"])
     e = [T(*disp_m3[0]), T(*disp_m3[1]), T(*disp_m3[2])]
     hdim(ax, 0, e[0][0], dH, dH+8, f"{disp_m3[0][0]:.1f}")
     hdim(ax, e[0][0], e[1][0], dH, dH+8, f"{disp_m3[1][0]-disp_m3[0][0]:.1f}")

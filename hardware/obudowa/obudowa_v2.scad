@@ -19,9 +19,9 @@ fW = dW + 0.6 + 2*fw;  fH = dH + 0.6 + 2*fw;  fD = lipT + dT;
 fr = 4;
 // ---------- tył ekranu (wg rysunku OSOYOO, widok od tyłu: x od lewej, y od góry) ----------
 disp_m3   = [[32.0,20.9],[160.3,20.9],[32.0,87.0],[160.3,87.0]];   // otwory montażowe M3 ekranu
-disp_fpc  = [82, 19, 31, 27];    // okno na taśmę DSI (x,y,w,h) – złącze u góry, na środku
-disp_usb  = [54, 85.6, 22, 24];  // okno na port USB ekranu – od gniazda do dolnej krawędzi (miejsce na wtyczkę)
-usb_notch = [54, 22, 7.6];       // wycięcie w dolnej ściance ramki: x od lewej (widok od tyłu), szer., głęb. od tyłu
+disp_fpc  = [42, 48, 12, 110.76-96];  // okno A na taśmę (zmierzone: 42..54 od lewej, 48 od góry i 48 od dołu)
+disp_usb  = [54, 85.6, 18, 24];  // okno na port USB ekranu – od gniazda do dolnej krawędzi (miejsce na wtyczkę)
+usb_notch = [54, 18, 7.6];       // wycięcie w dolnej ściance ramki: x od lewej (widok od tyłu), szer., głęb. od tyłu
 rail_h    = 3;                   // kanał pod pakietem na taśmę i przewody
 function dpos(x,y) = [fw+0.3+x, fw+0.3+dH-y];
 // ---------- płyta ----------
