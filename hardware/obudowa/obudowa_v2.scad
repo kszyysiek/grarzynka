@@ -19,9 +19,9 @@ fW = dW + 0.6 + 2*fw;  fH = dH + 0.6 + 2*fw;  fD = lipT + dT;
 fr = 4;
 // ---------- tył ekranu (wg rysunku OSOYOO, widok od tyłu: x od lewej, y od góry) ----------
 disp_m3   = [[32.0,20.9],[160.3,20.9],[32.0,87.0],[160.3,87.0]];   // otwory montażowe M3 ekranu
-disp_fpc  = [82, 22, 31, 21];    // złącze taśmy DSI (x,y,w,h) z zapasem
-disp_pwr  = [52, 38, 20, 22];    // złącze zasilania 5V/GND (2-pin) + przewody
-disp_usb  = [56, 86, 28, 14];    // micro-USB ekranu
+disp_fpc  = [82, 19, 31, 27];    // okno na taśmę DSI (x,y,w,h) – złącze u góry, na środku
+disp_usb  = [54, 85.6, 22, 24];  // okno na port USB ekranu – od gniazda do dolnej krawędzi (miejsce na wtyczkę)
+usb_notch = [54, 22, 7.6];       // wycięcie w dolnej ściance ramki: x od lewej (widok od tyłu), szer., głęb. od tyłu
 rail_h    = 3;                   // kanał pod pakietem na taśmę i przewody
 function dpos(x,y) = [fw+0.3+x, fw+0.3+dH-y];
 // ---------- płyta ----------
@@ -79,7 +79,8 @@ module frame(){
     translate([fw,fw,lipT]) cube([dW+0.6,dH+0.6,fD]);                 // gniazdo ekranu
     translate([fw+lip,fw+lip,-1]) cube([dW+0.6-2*lip,dH+0.6-2*lip,lipT+2]); // okno
     for(p=frame_screws) translate([p[0],p[1],fD-10]) cylinder(d=2.2,h=11); // M2.5 pilot
-    // wycięcie na taśmę FPC ekranu (góra, środek) – luz przy PCB
+    // wycięcie w dolnej ściance na kabel USB ekranu (otwarte od tyłu)
+    translate([fw+0.3+usb_notch[0], -1, fD-usb_notch[2]]) cube([usb_notch[1], fw+2, usb_notch[2]+1]);
   }
 }
 
@@ -118,11 +119,9 @@ module plate(){
     // śruby do ramki (stożkowe M2.5)
     for(p=frame_screws) translate([p[0],p[1],-1]){ cylinder(d=2.8,h=pT+2); translate([0,0,pT-0.4]) cylinder(d1=2.8,d2=5.4,h=1.41); }
     // okno nad złączem taśmy DSI ekranu
-    let(c=dpos(disp_fpc[0],disp_fpc[1]+disp_fpc[3])) translate([c[0],c[1],-1]) rrect(disp_fpc[2],disp_fpc[3],pT+2,2);
-    // okno nad złączem zasilania ekranu
-    let(c=dpos(disp_pwr[0],disp_pwr[1]+disp_pwr[3])) translate([c[0],c[1],-1]) rrect(disp_pwr[2],disp_pwr[3],pT+2,2);
-    // okno nad micro-USB ekranu
-    let(c=dpos(disp_usb[0],disp_usb[1]+disp_usb[3])) translate([c[0],c[1],-1]) rrect(disp_usb[2],disp_usb[3],pT+2,2);
+    let(c=dpos(disp_fpc[0],disp_fpc[1]+disp_fpc[3])) translate([c[0],c[1],-1]) rrect(disp_fpc[2],disp_fpc[3],pT+12,2);  // przez szyny i kołyskę
+    // okno nad portem USB ekranu
+    let(c=dpos(disp_usb[0],disp_usb[1]+disp_usb[3])) translate([c[0],c[1],-1]) rrect(disp_usb[2],disp_usb[3],pT+12,2);
     // śruby M3 do otworów ekranu (łeb stożkowy od strony garbu)
     for(h=disp_m3) let(c=dpos(h[0],h[1])) translate([c[0],c[1],-1]){ cylinder(d=3.4,h=pT+2); translate([0,0,pT+1-1.6]) cylinder(d1=3.4,d2=6.6,h=1.61); }
   }
