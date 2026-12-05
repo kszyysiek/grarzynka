@@ -19,7 +19,7 @@ def dpos(x, y): return (off + x, off + dH - y)   # rysunek ekranu (od lewej / od
 
 frame_screws = [(fw/2+0.3, fH*0.25), (fw/2+0.3, fH*0.75), (fW-fw/2-0.3, fH*0.25), (fW-fw/2-0.3, fH*0.75)] + \
                [(fW*k, fw/2+0.3) for k in (0.2, 0.45, 0.6, 0.8)] + [(fW*k, fH-fw/2-0.3) for k in (0.2, 0.4, 0.6, 0.8)]
-disp_m3 = [(32.0, 20.9), (160.3, 20.9), (32.0, 87.0), (160.3, 87.0)]
+disp_m3 = [(32.0, 20.9), (159.3, 20.9), (32.0, 87.0), (159.3, 87.0)]
 fpc = (31, 42, 20, 110.76-42-40)       # x od lewej, y od góry, szer., wys. (widok od tyłu)
 usb = (56, 85.6, 18, 24)
 usb_notch = (56, 18, 7.6)
@@ -74,7 +74,7 @@ def holes_rows(holes):
 # =============================== PŁYTA ===============================
 def plate_sheet():
     fig = sheet("PŁYTA TYLNA", f"Widok od strony garbu (od tyłu). Grubość {pT} mm. Punkt 0,0 = lewy dolny róg. "
-                "Pokazane tylko: 2 okna + otwory na śruby.")
+                "Pokazane tylko: 2 okna + otwory na śruby. E1–E4: śruba M3 + dystans 4 mm między płytą a ekranem.")
     ax = fig.add_axes([0.04, 0.12, 0.6, 0.78]); ax.set_aspect("equal"); ax.axis("off")
     ax.set_xlim(-30, fW+15); ax.set_ylim(-35, fH+25)
     rrect(ax, 0, 0, fW, fH, fr, lw=1.3)
@@ -104,7 +104,7 @@ def plate_sheet():
     for i, (sx, sy) in enumerate(disp_m3):
         x, y = dpos(sx, sy)
         ax.add_patch(Circle((x, y), 1.7, fc="white", ec="black", lw=LW)); ax.add_patch(Circle((x, y), 3.3, fc="none", ec="black", lw=0.4))
-        holes.append((f"E{i+1}", x, y, "Ø3.4 stożek Ø6.6 – M3 do ekranu"))
+        holes.append((f"E{i+1}", x, y, "Ø3.4 stożek Ø6.6 – M3 do ekranu + dystans 4"))
     for i, (x, y) in enumerate(ears):
         ax.add_patch(Circle((x, y), 4, fc="#f3e3e3", ec="#a55", lw=0.6)); ax.add_patch(Circle((x, y), 2.1, fc="white", ec="black", lw=LW))
         holes.append((f"G{i+1}", x, y, "słupek Ø8 h5, otwór Ø4.2 – wkładka M3 garbu"))

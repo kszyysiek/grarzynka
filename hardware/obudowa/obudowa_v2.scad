@@ -18,7 +18,8 @@ lipT = 1.6;
 fW = dW + 0.6 + 2*fw;  fH = dH + 0.6 + 2*fw;  fD = lipT + dT;
 fr = 4;
 // ---------- tył ekranu (wg rysunku OSOYOO, widok od tyłu: x od lewej, y od góry) ----------
-disp_m3   = [[32.0,20.9],[160.3,20.9],[32.0,87.0],[160.3,87.0]];   // otwory montażowe M3 ekranu
+disp_m3   = [[32.0,20.9],[159.3,20.9],[32.0,87.0],[159.3,87.0]];   // otwory M3 ekranu (rozstaw 127.3 x 66.1)
+spacer_h  = 4;     // dystans między płytą a ekranem (śruby E1–E4)
 disp_fpc  = [31, 42, 20, 110.76-42-40];  // okno A (zmierzone: 31..51 od lewej, 42 od góry, 40 od dołu)
 disp_usb  = [56, 85.6, 18, 24];   // okno B USB (zmierzone: 56..74 od lewej)  // okno na port USB ekranu – od gniazda do dolnej krawędzi (miejsce na wtyczkę)
 usb_notch = [56, 18, 7.6];       // wycięcie w dolnej ściance ramki: x od lewej (widok od tyłu), szer., głęb. od tyłu
@@ -249,6 +250,7 @@ else if(part=="frame_R") frame_R();
 else if(part=="plate_L") plate_L();
 else if(part=="plate_R") plate_R();
 else if(part=="strap") strap(0);
+else if(part=="spacer") difference(){ cylinder(d=7,h=spacer_h,$fn=48); translate([0,0,-1]) cylinder(d=3.4,h=spacer_h+2,$fn=32); }
 else if(part=="plate") plate();
 else if(part=="hump") hump();
 else rotate([90,0,0]) {
