@@ -29,7 +29,7 @@ hX, hY = (fW-hW)/2, (fH-hH)/2
 ears = [(hX+x, hY+y) for x in (22, 86, 150) for y in (-4.5, hH+4.5)]
 plate_cut = 130
 dt_y = [22, 60, 98]
-grid_d, grid_p, grid_margin, hw = 2.7, 12, 5, 2.2
+grid_d, grid_p, grid_margin, hw = 3, 12, 5, 2.2
 def win_rect(w): c = dpos(w[0], w[1]+w[3]); return (c[0], c[1], w[2], w[3])
 def in_rect(x, y, r, m): return r[0]-m < x < r[0]+r[2]+m and r[1]-m < y < r[1]+r[3]+m
 def grid_holes():
@@ -93,7 +93,7 @@ def holes_rows(holes):
 # =============================== PŁYTA ===============================
 def plate_sheet():
     fig = sheet("PŁYTA TYLNA", f"Widok od strony garbu (od tyłu). Grubość {pT} mm. Punkt 0,0 = lewy dolny róg. "
-                f"Od spodu (strona ekranu): dystanse {spacer} mm pod E1–E4 i G1–G6. Drukować stroną garbu do stołu.")
+                f"Spód płaski. Pod E1–E4 luźne tulejki Ø7×{spacer}. Słupki G od strony garbu. Drukować spodem do stołu.")
     ax = fig.add_axes([0.04, 0.12, 0.6, 0.78]); ax.set_aspect("equal"); ax.axis("off")
     ax.set_xlim(-30, fW+15); ax.set_ylim(-35, fH+25)
     rrect(ax, 0, 0, fW, fH, fr, lw=1.3)
@@ -123,10 +123,10 @@ def plate_sheet():
     for i, (sx, sy) in enumerate(disp_m3):
         x, y = dpos(sx, sy)
         ax.add_patch(Circle((x, y), 1.7, fc="white", ec="black", lw=LW)); ax.add_patch(Circle((x, y), 3.3, fc="none", ec="black", lw=0.4))
-        holes.append((f"E{i+1}", x, y, f"Ø3.4 stożek Ø6.6 + dystans Ø7×{spacer} od spodu – M3 do ekranu"))
+        holes.append((f"E{i+1}", x, y, f"Ø3.4 stożek Ø6.6 + luźna tulejka Ø7×{spacer} – M3 do ekranu"))
     for i, (x, y) in enumerate(ears):
         ax.add_patch(Circle((x, y), 4, fc="#f3e3e3", ec="#a55", lw=0.6)); ax.add_patch(Circle((x, y), 2.1, fc="white", ec="black", lw=LW))
-        holes.append((f"G{i+1}", x, y, f"słupek Ø8×{spacer} od spodu, otwór Ø4.2 – wkładka M3 garbu"))
+        holes.append((f"G{i+1}", x, y, "słupek Ø8 h5 od strony garbu, otwór Ø4.2 – wkładka M3"))
     for n, x, y, _ in holes:
         if n[0] in "REG": ax.text(x+2.8, y+2.8, n, fontsize=6.5, color="#a00")
     # siatka

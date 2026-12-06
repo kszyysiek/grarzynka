@@ -67,7 +67,8 @@ straps = [[10,16, 2,10], [72,78, 78,86]];
 strap_post_h = 10;
 function strap_holes() = [ for(t=straps) for(y=[-2.9, stS[1]+2.8]) [st[0]+(t[2]+t[3])/2, st[1]+y] ];
 // ucha garbu (śruby M3 od zewnątrz w wkładki w płycie)
-ear_x = [22, 86, 150]; ear_l = 9; ear_w = 11; ear_z = 0; ear_t = 4;
+plate_spacers = false;  // false = płyta płaska od spodu + luźne tulejki (tak jest wydrukowane)
+ear_x = [22, 86, 150]; ear_l = 9; ear_w = 11; ear_z = plate_spacers ? 0 : 5; ear_t = 4;
 function ear_pos() = [ for(x=ear_x) for(y=[-ear_l/2, hH+ear_l/2]) [x,y] ];
 
 // ================= RAMKA =================
@@ -87,7 +88,7 @@ module frame(){
 plate_cut = 130;      // płyta: linia podziału druku + jaskółcze ogony
 dt_y = [22, 60, 98];  // pozycje jaskółczych ogonów
 // siatka otworów montażowych pod garbem (zamiast słupków)
-grid_d = 2.7;            // średnica otworu
+grid_d = 3;              // średnica otworu
 grid_p = 12;           // rozstaw
 grid_checker = false;  // true = szachownica (co drugi otwór)
 grid_margin = 5;       // odstęp od ścianek garbu
@@ -108,13 +109,19 @@ module plate(){
   difference(){
     union(){
       rrect(fW,fH,pT,fr);
-      // od strony ekranu: dystanse 3.4 mm pod śruby ekranu E1–E4
-      for(h=disp_m3) let(c=dpos(h[0],h[1])) translate([c[0],c[1],-spacer_h]) cylinder(d=7, h=spacer_h+0.01);
-      // od strony ekranu: słupki pod wkładki M3 garbu (też opierają się o ekran)
-      for(e=ear_pos()) translate([hX+e[0], hY+e[1], -spacer_h]) cylinder(d=8, h=spacer_h+0.01);
+      if(plate_spacers){
+        // od strony ekranu: dystanse pod śruby ekranu E1–E4
+        for(h=disp_m3) let(c=dpos(h[0],h[1])) translate([c[0],c[1],-spacer_h]) cylinder(d=7, h=spacer_h+0.01);
+        // od strony ekranu: słupki pod wkładki M3 garbu
+        for(e=ear_pos()) translate([hX+e[0], hY+e[1], -spacer_h]) cylinder(d=8, h=spacer_h+0.01);
+      } else {
+        // od strony garbu: słupki Ø8 h5 pod wkładki M3 garbu
+        for(e=ear_pos()) translate([hX+e[0], hY+e[1], pT-0.01]) cylinder(d=8, h=ear_z+0.01);
+      }
     }
-    // wkładki M3 garbu – wciskane od strony garbu, dół zamknięty 1 mm
-    for(e=ear_pos()) translate([hX+e[0], hY+e[1], -spacer_h+1]) cylinder(d=4.2, h=spacer_h+pT);
+    // wkładki M3 garbu
+    if(plate_spacers) for(e=ear_pos()) translate([hX+e[0], hY+e[1], -spacer_h+1]) cylinder(d=4.2, h=spacer_h+pT);
+    else for(e=ear_pos()) translate([hX+e[0], hY+e[1], pT+ear_z-5.5]) cylinder(d=4.2, h=6);
     // siatka otworów Ø3 / 12
     for(g=grid_holes()) translate([g[0],g[1],-1]) cylinder(d=grid_d, h=pT+2, $fn=24);
     // śruby do ramki (stożkowe M2.5)
@@ -124,7 +131,7 @@ module plate(){
     // okno B (USB ekranu)
     let(c=dpos(disp_usb[0],disp_usb[1]+disp_usb[3])) translate([c[0],c[1],-1]) rrect(disp_usb[2],disp_usb[3],pT+2,2);
     // śruby M3 do ekranu (łeb stożkowy od strony garbu) + dystans 3.4 mm
-    for(h=disp_m3) let(c=dpos(h[0],h[1])) translate([c[0],c[1],-spacer_h-1]){ cylinder(d=3.4,h=spacer_h+pT+2); translate([0,0,spacer_h+pT+1-1.6]) cylinder(d1=3.4,d2=6.6,h=1.61); }
+    for(h=disp_m3) let(sh=plate_spacers?spacer_h:0, c=dpos(h[0],h[1])) translate([c[0],c[1],-sh-1]){ cylinder(d=3.4,h=sh+pT+2); translate([0,0,sh+pT+1-1.6]) cylinder(d1=3.4,d2=6.6,h=1.61); }
   }
 }
 echo(str("Siatka: ", len(grid_holes()), " otworów"));
@@ -249,7 +256,7 @@ else if(part=="frame_R") frame_R();
 else if(part=="plate_L") plate_L();
 else if(part=="plate_R") plate_R();
 else if(part=="strap") strap(0);
-else if(part=="tulejki") for(i=[0:1],j=[0:1]) translate([i*12,j*12,0]) difference(){ cylinder(d=7,h=spacer_h,$fn=48); translate([0,0,-1]) cylinder(d=3.4,h=spacer_h+2,$fn=32); }
+else if(part=="tulejki") for(i=[0:3],j=[0:1]) translate([i*12,j*12,0]) difference(){ cylinder(d=7,h=spacer_h,$fn=48); translate([0,0,-1]) cylinder(d=3.4,h=spacer_h+2,$fn=32); }
 else if(part=="plate") plate();
 else if(part=="hump") hump();
 else rotate([90,0,0]) {
