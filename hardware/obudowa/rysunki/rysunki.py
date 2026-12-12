@@ -236,7 +236,7 @@ sma_right = [(68, "CC1101 433"), (22, "nRF24 2.4")]
 sma_z = 34
 def hump_sheet():
     fig = sheet("GARB (TYŁ)", f"Zewn. {hW} × {hH} × {hD} mm, ścianka {hwl}, naroża R{hr}, dach zaokrąglony R{hr}, spód otwarty. "
-                "0,0 = lewy dolny róg garbu (widok od tyłu, jak płyta). Na ściankach: X/Y jak na dachu, wysokość od płyty. Drukować dachem do góry.")
+                "0,0 = lewy dolny róg garbu (widok od tyłu, jak płyta). Na ściankach: X/Y jak na dachu, wysokość od płyty. Drukować dachem do stołu (plik v2_hump_print.stl).")
     pi = (hwl+st0+0, hwl+st1+48, 22, 51)            # lewa ścianka: y, szer, z0, wys
     ups = (hwl+st0+14, hwl+st1+38, 62, 12)
     hexr = (hwl+st0+8, hwl+st1+54, 72, 20)
@@ -264,7 +264,7 @@ def hump_sheet():
         ax.add_patch(Rectangle((x-5.5, y-4.5), 11, 9, fc="#f4e3c3", ec="black", lw=LW))
         ax.add_patch(Circle((x, y), 1.7, fc="white", ec="black", lw=LW))
         ax.text(x+6.5, y, f"U{i+1}", fontsize=6.5, color="#a00", va="center")
-        rows.append([f"U{i+1}", f"{x:.1f}", f"{y:.1f}", "ucho 11×9×4, Ø3.4 + Ø6.5 pod łeb, M3 do G"])
+        rows.append([f"U{i+1}", f"{x:.1f}", f"{y:.1f}", "ucho 11×9, h9 od płyty, kieszeń Ø8.6×5.3 na słupek G, Ø3.4 – M3"])
     hdim(ax, 0, hW, -9, -20, f"{hW}")
     vdim(ax, 0, hH, 0, -16, f"{hH}")
     hdim(ax, 0, 22, -9, -14, "22"); hdim(ax, 22, 86, -9, -14, "64"); hdim(ax, 86, 150, -9, -14, "64")

@@ -161,12 +161,14 @@ module hump(){
     sgn = e[1] < 0 ? -1 : 1;
     difference(){
       union(){
-        translate([-ear_w/2, -ear_l/2 - (sgn>0 ? 1.5 : 0), ear_z]) cube([ear_w, ear_l+1.5, ear_t]);
+        // ucho pełne od płyty (z=0) – stoi na płycie, słupek G wchodzi w kieszeń od spodu
+        translate([-ear_w/2, -ear_l/2 - (sgn>0 ? 1.5 : 0), 0]) cube([ear_w, ear_l+1.5, ear_z+ear_t]);
         // klin
         translate([-ear_w/2, sgn<0 ? ear_l/2+1.5 : -ear_l/2-1.5, ear_z+ear_t-0.01]) rotate([0,90,0])
           linear_extrude(ear_w) polygon(sgn<0 ? [[0,0],[0,-ear_l],[-ear_l,0]] : [[0,0],[0,ear_l],[-ear_l,0]]);
       }
-      translate([0,0,ear_z-1]) cylinder(d=3.4, h=40);
+      translate([0,0,-1]) cylinder(d=3.4, h=40);
+      if(ear_z>0) translate([0,0,-0.01]) cylinder(d=8.6, h=ear_z+0.3);   // kieszeń na słupek G
       translate([0,0,ear_z+ear_t]) cylinder(d=6.5, h=40);   // miejsce na łeb
     }
   }
@@ -259,6 +261,7 @@ else if(part=="strap") strap(0);
 else if(part=="tulejki") for(i=[0:3],j=[0:1]) translate([i*12,j*12,0]) difference(){ cylinder(d=7,h=spacer_h,$fn=48); translate([0,0,-1]) cylinder(d=3.4,h=spacer_h+2,$fn=32); }
 else if(part=="plate") plate();
 else if(part=="hump") hump();
+else if(part=="hump_print") translate([0,hH,hD]) rotate([180,0,0]) hump();   // dachem do stołu
 else rotate([90,0,0]) {
   color([0.93,0.93,0.91]) frame();
   color([0.88,0.88,0.86]) translate([0,0,fD+explode]) plate();
