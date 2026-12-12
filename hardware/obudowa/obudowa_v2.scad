@@ -136,25 +136,53 @@ module plate(){
 }
 echo(str("Siatka: ", len(grid_holes()), " otworów"));
 
+// ---- kratownica garbu (prototyp – mniej materiału) ----
+lattice = true;       // ażurowe ścianki i dach
+lat_p = 14;           // rozstaw oczek
+lat_bar = 2.4;        // szerokość belki
+lat_band = 7;         // pełny pas przy płycie
+usb_lan = [hw+2, 62, 6, 46];   // [x od lewej (widok od tyłu), szer., z od płyty, wys.]
+module lattice2d(p0, p1){   // romby 45° (drukują się bez podpór)
+  a = lat_p/2 - lat_bar*0.7071;
+  intersection(){
+    translate(p0) square([p1[0]-p0[0], p1[1]-p0[1]]);
+    for(i=[-1:ceil(p1[0]/lat_p)+1], j=[-1:ceil(p1[1]/lat_p)+1], o=[0,0.5])
+      translate([(i+o)*lat_p, (j+o)*lat_p]) rotate(45) square(a*1.4142, center=true);
+  }
+}
+module rrect_xz(w,t,h,r){ translate([0,t,0]) rotate([90,0,0]) linear_extrude(t) hull() for(x=[r,w-r], z=[r,h-r]) translate([x,z]) circle(r=r); }
+module roof_keep(){   // pełne miejsca w dachu: słupki płytek i docisk pakietu
+  translate([hw,hw]) for(b=roof_boards){ for(p=corner_posts(b)) translate(p) circle(d=cp_d+5); for(p=corner_pads(b)) translate(p-[1,1]) square(5); }
+  translate([hw+st[0]+17, hw+st[1]+17]) square([56, 10]);
+  translate([hw+st[0]+11, hw+st[1]+35]) square([68, 18]);   // ramka okna UPS
+}
+
 // ================= GARB =================
 module hump(){
   iW = hW-2*hw; iH = hH-2*hw;
   difference(){
     rdome(hW,hH,hD,hr);
     translate([hw,hw,-0.01]) rdome(iW,iH,hD-hw,hr-hw);
-    // lewa ścianka: USB-A x4 + Ethernet Pi 5
-    translate([-1, hw+st[1]+48, hw+3]) rrect(hw+2+20, 22, 51, 2) ;
-    // dach: okno na porty UPS (USB-C, USB-A 5V OUT, włącznik)
+    if(lattice){
+      // kratownica: ścianki dolna/górna (płaszczyzna XZ)
+      for(y=[-1, hH-hw-1]) translate([0, y+hw+2, 0]) rotate([90,0,0])
+        linear_extrude(hw+4) lattice2d([hr+2, lat_band], [hW-hr-2, hD-hr-2]);
+      // ścianki lewa/prawa (płaszczyzna YZ)
+      for(x=[-1, hW-hw-1]) translate([x, 0, 0]) rotate([90,0,90])
+        linear_extrude(hw+2) lattice2d([hr+2, lat_band], [hH-hr-2, hD-hr-2]);
+      // dach
+      translate([0,0,hD-hw-1]) linear_extrude(hw+2) difference(){
+        lattice2d([hr+2, hr+2], [hW-hr-2, hH-hr-2]);
+        roof_keep();
+      }
+    } else {
+      translate([-1, hw+st[1]+48, hw+3]) rrect(hw+2+20, 22, 51, 2);
+      translate([hw+st[0]+8, hw+st[1]+54, hD-hw-12]) hexgrid(72, 20, 20);
+    }
+    // USB + LAN: górna ścianka, prawy górny róg patrząc na ekran (= lewy w widoku od tyłu)
+    translate([usb_lan[0], hH-hw-1, usb_lan[2]]) rrect_xz(usb_lan[1], hw+2, usb_lan[3], 3);
+    // dach: okno na porty UPS (USB-C ładowanie, włącznik)
     translate([hw+st[0]+14, hw+st[1]+38, hD-hw-1]) rrect(62, 12, hw+12, 2);
-    // dach: kratka heksagonalna nad chłodzeniem Pi
-    translate([hw+st[0]+8, hw+st[1]+54, hD-hw-12]) hexgrid(72, 20, 20);
-    // prawa ścianka: szczeliny wentylacyjne przy radiach
-    for(i=[0:4]) translate([hW-hw-1, hw+30+i*7, 8]) rrect(hw+2, 3.5, 18, 1.7);
-    // górna ścianka: szczeliny wentylacyjne przy Pi
-    for(i=[0:5]) translate([hw+st[0]+42+i*7, hH-hw-1, 10]) rrect(3.5, hw+2, 26, 1.7);
-    // SMA 6.6 mm
-    for(s=sma_top)   translate([hw+s[0], hH-hw-1, sma_z]) rotate([-90,0,0]) cylinder(d=6.6,h=hw+2);
-    for(s=sma_right) translate([hW-hw-1, hw+s[0], sma_z]) rotate([0,90,0]) cylinder(d=6.6,h=hw+2);
   }
   // ucha do przykręcenia od zewnątrz (M3 w wkładki w płycie), z klinem pod druk
   for(e=ear_pos()) translate([e[0], e[1], 0]) {
