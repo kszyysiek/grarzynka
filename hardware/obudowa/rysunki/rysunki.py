@@ -228,6 +228,92 @@ def frame_side_sheet():
     hdim(ax, fw, fw+lip, 0, -3, f"{lip}")
     return fig
 
+# =============================== GARB ===============================
+hD, hwl, hr = 64, 2.2, 8
+st0, st1 = 4, 6
+sma_top = [(30, "Zigbee 2.4"), (95, "LoRa 868"), (150, "ESP32 2.4")]
+sma_right = [(68, "CC1101 433"), (22, "nRF24 2.4")]
+sma_z = 34
+def hump_sheet():
+    fig = sheet("GARB (TYŁ)", f"Zewn. {hW} × {hH} × {hD} mm, ścianka {hwl}, naroża R{hr}, dach zaokrąglony R{hr}, spód otwarty. "
+                "0,0 = lewy dolny róg garbu (widok od tyłu, jak płyta). Na ściankach: X/Y jak na dachu, wysokość od płyty. Drukować dachem do góry.")
+    pi = (hwl+st0+0, hwl+st1+48, 22, 51)            # lewa ścianka: y, szer, z0, wys
+    ups = (hwl+st0+14, hwl+st1+38, 62, 12)
+    hexr = (hwl+st0+8, hwl+st1+54, 72, 20)
+    # ---- widok z góry (dach)
+    ax = fig.add_axes([0.03, 0.40, 0.55, 0.50]); ax.set_aspect("equal"); ax.axis("off")
+    ax.set_title("Widok z góry (dach)", fontsize=9, loc="left")
+    ax.set_xlim(-28, hW+20); ax.set_ylim(-28, hH+22)
+    rrect(ax, 0, 0, hW, hH, hr, lw=1.3)
+    rrect(ax, hwl, hwl, hW-2*hwl, hH-2*hwl, hr-hwl, lw=0.5, ls="--", ec="#888")
+    rrect(ax, ups[0], ups[1], ups[2], ups[3], 2, fc="#dfe9f7")
+    ax.text(ups[0]+ups[2]/2, ups[1]+ups[3]/2, "okno UPS (USB-C, USB-A, włącznik)", fontsize=6.5, ha="center", va="center")
+    ax.add_patch(Rectangle((hexr[0], hexr[1]), hexr[2], hexr[3], fc="#eee", ec="black", lw=LW, hatch="xx"))
+    ax.text(hexr[0]+hexr[2]/2, hexr[1]+hexr[3]/2, "kratka hex 6 mm (Pi)", fontsize=6.5, ha="center", va="center", bbox=dict(fc="white", ec="none", pad=0.5))
+    hdim(ax, 0, ups[0], ups[1], ups[1]-8, f"{ups[0]:.1f}")
+    hdim(ax, ups[0], ups[0]+ups[2], ups[1], ups[1]-8, f"{ups[2]}")
+    vdim(ax, 0, ups[1], ups[0]+ups[2], ups[0]+ups[2]+8, f"{ups[1]:.1f}")
+    vdim(ax, ups[1], ups[1]+ups[3], ups[0]+ups[2], ups[0]+ups[2]+8, f"{ups[3]}")
+    hdim(ax, 0, hexr[0], hH, hH+8, f"{hexr[0]:.1f}")
+    hdim(ax, hexr[0], hexr[0]+hexr[2], hH, hH+8, f"{hexr[2]}")
+    vdim(ax, hexr[1], hexr[1]+hexr[3], hexr[0], hexr[0]-6, f"{hexr[3]}")
+    vdim(ax, 0, hexr[1], hexr[0]+hexr[2], hexr[0]+hexr[2]+20, f"{hexr[1]:.1f}")
+    # ucha
+    rows = []
+    for i, (x, y) in enumerate([(x, y) for x in (22, 86, 150) for y in (-4.5, hH+4.5)]):
+        ax.add_patch(Rectangle((x-5.5, y-4.5), 11, 9, fc="#f4e3c3", ec="black", lw=LW))
+        ax.add_patch(Circle((x, y), 1.7, fc="white", ec="black", lw=LW))
+        ax.text(x+6.5, y, f"U{i+1}", fontsize=6.5, color="#a00", va="center")
+        rows.append([f"U{i+1}", f"{x:.1f}", f"{y:.1f}", "ucho 11×9×4, Ø3.4 + Ø6.5 pod łeb, M3 do G"])
+    hdim(ax, 0, hW, -9, -20, f"{hW}")
+    vdim(ax, 0, hH, 0, -16, f"{hH}")
+    hdim(ax, 0, 22, -9, -14, "22"); hdim(ax, 22, 86, -9, -14, "64"); hdim(ax, 86, 150, -9, -14, "64")
+    # ---- ścianka górna (SMA + szczeliny), widok od góry obudowy
+    ax = fig.add_axes([0.03, 0.06, 0.55, 0.30]); ax.set_aspect("equal"); ax.axis("off")
+    ax.set_title("Ścianka górna – widok z zewnątrz (anteny, szczeliny)", fontsize=9, loc="left")
+    ax.set_xlim(-28, hW+20); ax.set_ylim(-20, hD+14)
+    rrect(ax, 0, 0, hW, hD, 0, lw=1.3)
+    for i in range(6):
+        x = hwl+st0+42+i*7
+        rrect(ax, x, 10, 3.5, 26, 1.7, fc="#eee")
+    hdim(ax, 0, hwl+st0+42, 36, 44, f"{hwl+st0+42:.1f}")
+    ax.text(hwl+st0+42+20, 40, "6 szczelin 3.5×26 co 7", fontsize=6.5, ha="center")
+    vdim(ax, 0, 10, hwl+st0+42+38, hwl+st0+42+44, "10")
+    for x, n in sma_top:
+        ax.add_patch(Circle((hwl+x, sma_z), 3.3, fc="#ffe9b3", ec="black", lw=LW))
+        ax.text(hwl+x, sma_z+6, f"SMA {n}", fontsize=6, ha="center")
+    for x, n in sma_top:
+        hdim(ax, 0, hwl+x, 0, -6 - 5*sma_top.index((x, n)), f"{hwl+x:.1f}")
+    vdim(ax, 0, sma_z, hW, hW+8, f"{sma_z}")
+    vdim(ax, 0, hD, 0, -8, f"{hD}")
+    # ---- lewa i prawa ścianka
+    ax = fig.add_axes([0.60, 0.40, 0.18, 0.45]); ax.set_aspect("equal"); ax.axis("off")
+    ax.set_title("Lewa ścianka (porty Pi 5)", fontsize=9, loc="left")
+    ax.set_xlim(-22, hH+8); ax.set_ylim(-26, hD+10)
+    rrect(ax, 0, 0, hH, hD, 0, lw=1.3)
+    rrect(ax, pi[1], hwl+3, 22, 51, 2, fc="#dfe9f7")
+    ax.text(pi[1]+11, 30, "USB×4\n+ LAN", fontsize=6.5, ha="center", va="center")
+    hdim(ax, 0, pi[1], 0, -8, f"{pi[1]:.1f}"); hdim(ax, pi[1], pi[1]+22, 0, -15, "22")
+    vdim(ax, 0, hwl+3, pi[1], pi[1]-6, f"{hwl+3:.1f}"); vdim(ax, hwl+3, hwl+3+51, pi[1], pi[1]-12, "51")
+    hdim(ax, 0, hH, hD, hD+6, f"{hH}")
+    ax = fig.add_axes([0.80, 0.40, 0.18, 0.45]); ax.set_aspect("equal"); ax.axis("off")
+    ax.set_title("Prawa ścianka (radia)", fontsize=9, loc="left")
+    ax.set_xlim(-22, hH+8); ax.set_ylim(-26, hD+10)
+    rrect(ax, 0, 0, hH, hD, 0, lw=1.3)
+    for i in range(5):
+        rrect(ax, hwl+30+i*7, 8, 3.5, 18, 1.7, fc="#eee")
+    hdim(ax, 0, hwl+30, 0, -8, f"{hwl+30:.1f}")
+    ax.text(hwl+30+16, 29, "5 szczelin 3.5×18 co 7", fontsize=6, ha="center")
+    vdim(ax, 0, 8, hwl+30, hwl+24, "8")
+    for y, n in sma_right:
+        ax.add_patch(Circle((hwl+y, sma_z), 3.3, fc="#ffe9b3", ec="black", lw=LW))
+        ax.text(hwl+y, sma_z+6, n, fontsize=6, ha="center")
+        hdim(ax, 0, hwl+y, 0, -15 if y > 40 else -22, f"{hwl+y:.1f}")
+    vdim(ax, 0, sma_z, hH, hH+5, f"{sma_z}")
+    rows += [["SMA", "Ø6.6", "", "gniazda SMA – nakrętka od zewnątrz"], ["P", "Ø2.2", "", "słupki M2.5 pod dachem: Zigbee, CC1101, nRF24"]]
+    table(fig, [0.62, 0.05, 0.35, 0.30], ["", "X", "Y", "opis"], rows, "Ucha i otwory")
+    return fig
+
 # =============================== EKRAN – DO SPRAWDZENIA ===============================
 def display_sheet():
     fig = sheet("EKRAN OSOYOO 7\" – WYMIARY DO SPRAWDZENIA",
@@ -257,7 +343,7 @@ def display_sheet():
           "Do sprawdzenia suwmiarką")
     return fig
 
-figs = [("1_ramka", frame_sheet()), ("1b_ramka_boki", frame_side_sheet()), ("2_plyta", plate_sheet()), ("3_ekran_do_sprawdzenia", display_sheet())]
+figs = [("1_ramka", frame_sheet()), ("1b_ramka_boki", frame_side_sheet()), ("2_plyta", plate_sheet()), ("4_garb", hump_sheet()), ("3_ekran_do_sprawdzenia", display_sheet())]
 with PdfPages(os.path.join(OUT, "rysunki.pdf")) as pdf:
     for name, f in figs:
         f.savefig(os.path.join(OUT, f"{name}.png"), dpi=130)
