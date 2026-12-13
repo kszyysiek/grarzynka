@@ -237,8 +237,8 @@ sma_z = 34
 def hump_sheet():
     fig = sheet("GARB (TYŁ) – KRATOWNICA", f"Zewn. {hW} × {hH} × {hD} mm, ścianka {hwl}, naroża R{hr}. Ścianki i dach ażurowe: romby 45°, rozstaw 14, belka 2.4, "
                 "pełny pas 7 mm przy płycie. Anteny w środku – bez otworów SMA. Drukować dachem do stołu (v2_hump_print.stl).")
-    ups = (hwl+st0+14, hwl+st1+38, 62, 12)
-    ul = (hwl+2, 62, 6, 46)
+    ups = (hwl+st0+20, hwl+st1+34.5, 50, 19)
+    ul = (hwl+8, 50, 19.5, 19)
     def lat(ax, x0, y0, x1, y1):
         ax.add_patch(Rectangle((x0, y0), x1-x0, y1-y0, fc="none", ec="#888", lw=0.5, hatch="xx"))
     ax = fig.add_axes([0.03, 0.40, 0.55, 0.50]); ax.set_aspect("equal"); ax.axis("off")
@@ -247,7 +247,7 @@ def hump_sheet():
     rrect(ax, 0, 0, hW, hH, hr, lw=1.3)
     lat(ax, hr+2, hr+2, hW-hr-2, hH-hr-2)
     rrect(ax, ups[0], ups[1], ups[2], ups[3], 2, fc="#dfe9f7")
-    ax.text(ups[0]+ups[2]/2, ups[1]+ups[3]/2, "okno UPS", fontsize=7, ha="center", va="center")
+    ax.text(ups[0]+ups[2]/2, ups[1]+ups[3]/2, "okno USB 50×19", fontsize=7, ha="center", va="center")
     hdim(ax, 0, ups[0], ups[1], ups[1]-8, f"{ups[0]:.1f}")
     hdim(ax, ups[0], ups[0]+ups[2], ups[1], ups[1]-8, f"{ups[2]}")
     vdim(ax, 0, ups[1], ups[0]+ups[2], ups[0]+ups[2]+8, f"{ups[1]:.1f}")

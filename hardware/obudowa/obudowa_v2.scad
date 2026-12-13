@@ -141,7 +141,8 @@ lattice = true;       // ażurowe ścianki i dach
 lat_p = 14;           // rozstaw oczek
 lat_bar = 2.4;        // szerokość belki
 lat_band = 7;         // pełny pas przy płycie
-usb_lan = [hw+2, 62, 6, 46];   // [x od lewej (widok od tyłu), szer., z od płyty, wys.]
+usb_lan = [hw+8, 50, 19.5, 19];   // [x od lewej (widok od tyłu), szer., z od płyty, wys.]
+ups_win = [hw+st[0]+20, hw+st[1]+34.5, 50, 19];   // okno w dachu: x, y, szer., wys.
 module lattice2d(p0, p1){   // romby 45° (drukują się bez podpór)
   a = lat_p/2 - lat_bar*0.7071;
   intersection(){
@@ -154,7 +155,7 @@ module rrect_xz(w,t,h,r){ translate([0,t,0]) rotate([90,0,0]) linear_extrude(t) 
 module roof_keep(){   // pełne miejsca w dachu: słupki płytek i docisk pakietu
   translate([hw,hw]) for(b=roof_boards){ for(p=corner_posts(b)) translate(p) circle(d=cp_d+5); for(p=corner_pads(b)) translate(p-[1,1]) square(5); }
   translate([hw+st[0]+17, hw+st[1]+17]) square([56, 10]);
-  translate([hw+st[0]+11, hw+st[1]+35]) square([68, 18]);   // ramka okna UPS
+  translate([ups_win[0]-3, ups_win[1]-3]) square([ups_win[2]+6, ups_win[3]+6]);   // ramka okna UPS
 }
 
 // ================= GARB =================
@@ -182,7 +183,7 @@ module hump(){
     // USB + LAN: górna ścianka, prawy górny róg patrząc na ekran (= lewy w widoku od tyłu)
     translate([usb_lan[0], hH-hw-1, usb_lan[2]]) rrect_xz(usb_lan[1], hw+2, usb_lan[3], 3);
     // dach: okno na porty UPS (USB-C ładowanie, włącznik)
-    translate([hw+st[0]+14, hw+st[1]+38, hD-hw-1]) rrect(62, 12, hw+12, 2);
+    translate([ups_win[0], ups_win[1], hD-hw-1]) rrect(ups_win[2], ups_win[3], hw+12, 2);
   }
   // ucha do przykręcenia od zewnątrz (M3 w wkładki w płycie), z klinem pod druk
   for(e=ear_pos()) translate([e[0], e[1], 0]) {
