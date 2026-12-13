@@ -141,7 +141,7 @@ lattice = true;       // ażurowe ścianki i dach
 lat_p = 14;           // rozstaw oczek
 lat_bar = 2.4;        // szerokość belki
 lat_band = 7;         // pełny pas przy płycie
-usb_lan = [hw+8, 50, 19.5, 19];   // [x od lewej (widok od tyłu), szer., z od płyty, wys.]
+usb_lan = [hw+8, 50, 35, 19];   // [x od lewej (widok od tyłu), szer., z od płyty, wys.]
 ups_win = [hw+st[0]+20, hw+st[1]+34.5, 50, 19];   // okno w dachu: x, y, szer., wys.
 module lattice2d(p0, p1){   // romby 45° (drukują się bez podpór)
   a = lat_p/2 - lat_bar*0.7071;
