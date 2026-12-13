@@ -115,7 +115,7 @@ module klips() {
     g2 = szyba + luz;            // szczelina na szybe
     uM = klips_gr + g1;          // poczatek nogi srodkowej
     uZ = uM + klips_gr + g2;     // poczatek nogi zewnetrznej
-    h  = podniesienie;
+    h  = podniesienie + wyciecie_gl;   // 4 cm liczone od gornej krawedzi pudelka
     linear_extrude(klips_szer) {
         // mostek nad scianka pudelka
         square([uM + e, klips_gr]);
@@ -140,7 +140,7 @@ module montaz() {
         color("Orange") translate([x, y0, wysokosc - wyciecie_gl]) rotate([90, 0, 90]) klips();
     // szyba akwarium (tylko podglad)
     color("LightCyan", 0.35)
-        translate([-30, glebokosc + klips_gr + luz, wysokosc - wyciecie_gl + podniesienie - 160])
+        translate([-30, glebokosc + klips_gr + luz, wysokosc + podniesienie - 160])
             cube([szerokosc + 60, szyba, 160]);
 }
 
