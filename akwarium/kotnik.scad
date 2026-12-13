@@ -19,10 +19,6 @@ mostek      = 1.8;  // pelny pasek miedzy szczelinami
 margines    = 6;    // pelny pas przy rogach i dnie
 pas_gorny   = 10;   // pelny pas u gory (sztywnosc)
 
-/* [Wyciecie w tylnej sciance na klips] */
-wyciecie_gl  = 4;   // glebokosc wyciecia od gory (klips siedzi w nim i sie nie przesuwa)
-wyciecie_luz = 1;   // luz na szerokosc (lacznie)
-
 /* [Przegrody wewnetrzne] */
 przegrody   = 0;    // 0 = jedna komora, 1 = dwie komory, 2 = trzy...
 
@@ -87,10 +83,6 @@ module pudelko() {
         // tyl (y = glebokosc) – tez paskowany dookola
         translate([margines, glebokosc - scianka, margines])
             szczeliny_pas(szerokosc - 2 * margines, hz, scianka);
-        // wyciecie u gory tylnej scianki na szerokosc klipsa
-        translate([(szerokosc - klips_szer - wyciecie_luz) / 2, glebokosc - scianka - e,
-                   wysokosc - wyciecie_gl])
-            cube([klips_szer + wyciecie_luz, scianka + 2 * e, wyciecie_gl + e]);
     }
     // przegrody (tez z szczelinami)
     if (przegrody > 0) {
@@ -109,13 +101,13 @@ module pudelko() {
 
 // Klips schodkowy: na dole hak na tylna scianke pudelka,
 // 4 cm wyzej hak na szybe. Profil w XY, wyciagniety w Z – druk na plasko.
-//  v = 0 -> dno wyciecia w tylnej sciance pudelka,  v = podniesienie -> gorna krawedz szyby
+//  v = 0 -> gora pudelka,  v = podniesienie -> gorna krawedz szyby
 module klips() {
     g1 = scianka + luz;          // szczelina na scianke pudelka
     g2 = szyba + luz;            // szczelina na szybe
     uM = klips_gr + g1;          // poczatek nogi srodkowej
     uZ = uM + klips_gr + g2;     // poczatek nogi zewnetrznej
-    h  = podniesienie + wyciecie_gl;   // 4 cm liczone od gornej krawedzi pudelka
+    h  = podniesienie;
     linear_extrude(klips_szer) {
         // mostek nad scianka pudelka
         square([uM + e, klips_gr]);
@@ -137,7 +129,7 @@ module montaz() {
     color("SteelBlue") pudelko();
     y0 = glebokosc - scianka - luz / 2 - klips_gr;
     for (x = [(szerokosc - klips_szer) / 2])
-        color("Orange") translate([x, y0, wysokosc - wyciecie_gl]) rotate([90, 0, 90]) klips();
+        color("Orange") translate([x, y0, wysokosc]) rotate([90, 0, 90]) klips();
     // szyba akwarium (tylko podglad)
     color("LightCyan", 0.35)
         translate([-30, glebokosc + klips_gr + luz, wysokosc + podniesienie - 160])
