@@ -10,14 +10,17 @@
 szerokosc   = 80;   // mm (X)
 wysokosc    = 100;  // mm (Z)
 glebokosc   = 60;   // mm (Y) – jak daleko wystaje od szyby
-scianka     = 2.0;  // grubosc scianek
-dno         = 2.0;  // grubosc dna
+scianka     = 1.2;  // grubosc scianek (3 linie dyszy 0.4)
+dno         = 1.2;  // grubosc dna
 
 /* [Szczeliny na wode] */
 szczelina   = 1.2;  // szerokosc szczeliny – 1.0-1.2 mm zatrzyma narybek
-mostek      = 1.8;  // pelny pasek miedzy szczelinami
+mostek      = 1.5;  // pelny pasek miedzy szczelinami
 margines    = 6;    // pelny pas przy rogach i dnie
 pas_gorny   = 10;   // pelny pas u gory (sztywnosc)
+kierunek    = "poziome"; // [poziome, pionowe] – poziome drukuja sie duzo szybciej
+dl_szczeliny = 12;  // dlugosc szczeliny poziomej
+slupek      = 2.5;  // pelny slupek miedzy szczelinami poziomymi
 
 /* [Przegrody wewnetrzne] */
 przegrody   = 0;    // 0 = jedna komora, 1 = dwie komory, 2 = trzy...
@@ -50,6 +53,23 @@ module szczeliny_pas(dl, wys, gr) {
             cube([szczelina, gr + 2 * e, wys]);
 }
 
+// Poziome szczeliny (rzedy), ten sam interfejs co szczeliny_pas
+module szczeliny_poz(dl, wys, gr) {
+    krokz = szczelina + mostek;
+    nz = floor((wys + mostek) / krokz);
+    krokx = dl_szczeliny + slupek;
+    nx = floor((dl + slupek) / krokx);
+    dlx = (dl + slupek) / nx - slupek;      // rozciagniete na cala dlugosc
+    for (j = [0 : nz - 1], i = [0 : nx - 1])
+        translate([i * (dlx + slupek), -e, j * krokz])
+            cube([dlx, gr + 2 * e, szczelina]);
+}
+
+module szczeliny(dl, wys, gr) {
+    if (kierunek == "poziome") szczeliny_poz(dl, wys, gr);
+    else szczeliny_pas(dl, wys, gr);
+}
+
 // Szczeliny w dnie (rownolegle do Y)
 module szczeliny_dno(wx, wy) {
     krok = szczelina + mostek;
@@ -70,19 +90,19 @@ module pudelko() {
 
         // przod (y = 0)
         translate([margines, 0, margines])
-            szczeliny_pas(szerokosc - 2 * margines, hz, scianka);
+            szczeliny(szerokosc - 2 * margines, hz, scianka);
         // bok lewy (x = 0)
         translate([0, glebokosc - margines, margines]) rotate([0, 0, -90])
-            szczeliny_pas(glebokosc - 2 * margines, hz, scianka);
+            szczeliny(glebokosc - 2 * margines, hz, scianka);
         // bok prawy
         translate([szerokosc - scianka, glebokosc - margines, margines]) rotate([0, 0, -90])
-            szczeliny_pas(glebokosc - 2 * margines, hz, scianka);
+            szczeliny(glebokosc - 2 * margines, hz, scianka);
         // dno
         translate([margines, margines, 0])
             szczeliny_dno(szerokosc - 2 * margines, glebokosc - 2 * margines);
         // tyl (y = glebokosc) – tez paskowany dookola
         translate([margines, glebokosc - scianka, margines])
-            szczeliny_pas(szerokosc - 2 * margines, hz, scianka);
+            szczeliny(szerokosc - 2 * margines, hz, scianka);
     }
     // przegrody (tez z szczelinami)
     if (przegrody > 0) {
@@ -93,7 +113,7 @@ module pudelko() {
                 translate([x0, scianka - e, dno - e])
                     cube([scianka, glebokosc - 2 * scianka + 2 * e, wysokosc - dno + e]);
                 translate([x0, glebokosc - margines, margines]) rotate([0, 0, -90])
-                    szczeliny_pas(glebokosc - 2 * margines, hz, scianka);
+                    szczeliny(glebokosc - 2 * margines, hz, scianka);
             }
         }
     }
