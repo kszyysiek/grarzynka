@@ -281,6 +281,88 @@ module frame_R(){ translate([-frame_cut,0,0]) difference(){ intersection(){ fram
 module plate_L(){ intersection(){ plate(); dt_region(-clr/2); } }
 module plate_R(){ translate([-plate_cut,0,0]) difference(){ plate(); dt_region(clr/2); } }
 
+
+// ================= KOSZYK NA CAŁĄ RAMKĘ + TYLNY DEKIEL =================
+// Ścianka ażurowa po obwodzie płyty (fW × fH), przykręcana śrubami R1–R12 przez płytę do ramki.
+// Dekiel płaski na całą powierzchnię, przykręcany na końcu do słupków u góry ścianki.
+cH = 64;              // wysokość ścianki nad płytą
+cw = 2.2;             // grubość ścianki
+c_band_b = 8;         // pełny pas na dole
+c_band_t = 7;         // pełny pas u góry
+c_boss_d = 7.5; c_boss_h = 6;     // stopki pod śruby R (M2.5 ~16 mm przez stopkę+płytę do ramki)
+lid_post_d = 8; lid_post_h = 10; // słupki pod dekiel (pilot Ø2.2 – wkręt M2.5)
+lid_posts = [ for(x=[7, fW/2-9, fW/2+9, fW-7]) for(y=[7, fH-7]) [x,y] ];
+lid_t = 2.6; lid_border = 9;
+lid_cut = 130; lid_dt_y = [22, 60, 98];
+// otwory w ściance: [ściana, początek wzdłuż ściany (widok od tyłu, od lewej/dołu), z od płyty, szer., wys.]
+// ściany: 0=dolna(y=0) 1=górna(y=fH) 2=lewa(x=0) 3=prawa(x=fW)
+c_ports = [ [1, hX+10.2, 35, 50, 19] ];   // USB+LAN – DO POTWIERDZENIA wymiarem
+module wall_2d(len, ports){   // kratka ściany w płaszczyźnie (wzdłuż, z)
+  difference(){
+    lattice2d([fr+2, c_band_b], [len-fr-2, cH-c_band_t]);
+    // pełne pola przy słupkach dekla i przy podziale druku
+    for(px=ports) translate([px-8, cH-lid_post_h-c_band_t-10]) square([16, 40]);
+  }
+}
+module cage_ring(){
+  posts_x = [7, fW/2-9, fW/2+9, fW-7];
+  difference(){
+    union(){
+      difference(){
+        rrect(fW, fH, cH, fr);
+        translate([cw, cw, -1]) rrect(fW-2*cw, fH-2*cw, cH+2, max(fr-cw, 0.5));
+      }
+      // stopki pod śruby R
+      for(p=frame_screws) translate([p[0], p[1], 0]) cylinder(d=c_boss_d, h=c_boss_h);
+      // słupki pod dekiel (z klinem 45° pod spodem – bez podpór)
+      for(p=lid_posts) translate([p[0], p[1], cH-lid_post_h]) {
+        cylinder(d=lid_post_d, h=lid_post_h);
+        translate([0,0,-lid_post_d/2]) cylinder(d1=0.5, d2=lid_post_d, h=lid_post_d/2);
+      }
+      for(p=lid_posts) hull(){   // łącznik słupka ze ścianką
+        translate([p[0], p[1], cH-lid_post_h]) cylinder(d=4, h=lid_post_h);
+        translate([p[0], p[1] < fH/2 ? 0.5 : fH-0.5, cH-lid_post_h-4]) cube([4, 1, lid_post_h+4], center=false);
+      }
+    }
+    // kratka: dolna i górna ściana
+    for(y=[-1, fH-cw-1]) translate([0, y+cw+2, 0]) rotate([90,0,0]) linear_extrude(cw+4) wall_2d(fW, posts_x);
+    // lewa i prawa
+    for(x=[-1, fW-cw-1]) translate([x, 0, 0]) rotate([90,0,90]) linear_extrude(cw+2) wall_2d(fH, [fH/2]);
+    // otwory na porty
+    for(o=c_ports){
+      if(o[0]==0) translate([o[1], -1, o[2]]) rrect_xz(o[3], cw+2, o[4], 3);
+      if(o[0]==1) translate([o[1], fH-cw-1, o[2]]) rrect_xz(o[3], cw+2, o[4], 3);
+      if(o[0]==2) translate([-1, o[1]+o[3], o[2]]) rotate([0,0,-90]) rrect_xz(o[3], cw+2, o[4], 3);
+      if(o[0]==3) translate([fW-cw-1, o[1]+o[3], o[2]]) rotate([0,0,-90]) rrect_xz(o[3], cw+2, o[4], 3);
+    }
+    // śruby R: przelot Ø2.8, łeb od góry
+    for(p=frame_screws) translate([p[0], p[1], -1]) { cylinder(d=2.8, h=c_boss_h+2); translate([0,0,3+1]) cylinder(d=5.2, h=cH); }
+    // piloty pod wkręty dekla
+    for(p=lid_posts) translate([p[0], p[1], cH-lid_post_h+0.5]) cylinder(d=2.2, h=lid_post_h);
+  }
+}
+module cage_L(){ intersection(){ cage_ring(); translate([-1,-1,-1]) cube([fW/2+1, fH+2, cH+2]); } }
+module cage_R(){ translate([-fW/2,0,0]) intersection(){ cage_ring(); translate([fW/2,-1,-1]) cube([fW/2+1, fH+2, cH+2]); } }
+
+module lid(){
+  difference(){
+    rrect(fW, fH, lid_t, fr);
+    translate([0,0,-1]) linear_extrude(lid_t+2) difference(){
+      lattice2d([lid_border, lid_border], [fW-lid_border, fH-lid_border]);
+      for(p=lid_posts) translate(p) circle(d=12);
+      translate([lid_cut-12, 0]) square([26, fH]);     // pełny pas przy podziale (jaskółki)
+    }
+    for(p=lid_posts) translate([p[0], p[1], -1]) { cylinder(d=2.8, h=lid_t+2); translate([0,0,lid_t+1-1.4]) cylinder(d1=2.8, d2=5.4, h=1.41); }
+  }
+}
+module lid_dt(extra=0){
+  translate([-1,-1,-10]) cube([lid_cut+1+extra, fH+2, 30]);
+  for(y=lid_dt_y) translate([lid_cut,y,-10]) linear_extrude(30)
+    offset(delta=extra) polygon([[-1,-4],[0,-4],[8,-6.5],[8,6.5],[0,4],[-1,4]]);
+}
+module lid_L(){ intersection(){ lid(); lid_dt(-clr/2); } }
+module lid_R(){ translate([-lid_cut,0,0]) difference(){ lid(); lid_dt(clr/2); } }
+
 if(part=="frame") frame();
 else if(part=="frame_L") frame_L();
 else if(part=="frame_R") frame_R();
@@ -290,6 +372,13 @@ else if(part=="strap") strap(0);
 else if(part=="tulejki") for(i=[0:3],j=[0:1]) translate([i*12,j*12,0]) difference(){ cylinder(d=7,h=spacer_h,$fn=48); translate([0,0,-1]) cylinder(d=3.4,h=spacer_h+2,$fn=32); }
 else if(part=="plate") plate();
 else if(part=="hump") hump();
+else if(part=="cage") cage_ring();
+else if(part=="cage_L") cage_L();
+else if(part=="cage_R") cage_R();
+else if(part=="lid") lid();
+else if(part=="lid_L") lid_L();
+else if(part=="lid_R") lid_R();
+else if(part=="cage_preview") { color([0.35,0.45,0.2]) plate(); color([0.95,0.5,0.55]) translate([0,0,pT]) cage_ring(); color([0.8,0.8,0.85,0.8]) translate([0,0,pT+cH+15]) lid(); }
 else if(part=="hump_print") translate([0,hH,hD]) rotate([180,0,0]) hump();   // dachem do stołu
 else rotate([90,0,0]) {
   color([0.93,0.93,0.91]) frame();

@@ -289,6 +289,63 @@ def hump_sheet():
     table(fig, [0.62, 0.05, 0.35, 0.30], ["", "X", "Y", "opis"], rows, "Ucha i otwory")
     return fig
 
+# =============================== KOSZYK + DEKIEL ===============================
+cH, cw, lid_t, lid_border, lid_cut = 64, 2.2, 2.6, 9, 130
+lid_posts = [(x, y) for x in (7, fW/2-9, fW/2+9, fW-7) for y in (7, fH-7)]
+c_port = (hX+10.2, 35, 50, 19)   # górna ściana: x od lewej (od tyłu), z, szer., wys.
+def cage_sheet():
+    fig = sheet("KOSZYK NA CAŁĄ RAMKĘ + TYLNY DEKIEL",
+                f"Ścianka ażurowa {fW:.2f} × {fH:.2f} × {cH} mm, grubość {cw}, przykręcana śrubami R1–R12 (M2.5 ×16) przez płytę do ramki. "
+                f"Dekiel {lid_t} mm przykręcany na końcu 8 wkrętami M2.5. Koszyk i dekiel drukowane w 2 częściach.")
+    def lat(ax, x0, y0, x1, y1):
+        ax.add_patch(Rectangle((x0, y0), x1-x0, y1-y0, fc="none", ec="#999", lw=0.5, hatch="xx"))
+    # widok z góry koszyka
+    ax = fig.add_axes([0.03, 0.47, 0.46, 0.44]); ax.set_aspect("equal"); ax.axis("off")
+    ax.set_title("Koszyk – widok od tyłu (bez dekla)", fontsize=9, loc="left")
+    ax.set_xlim(-25, fW+12); ax.set_ylim(-28, fH+16)
+    rrect(ax, 0, 0, fW, fH, fr, lw=1.3); rrect(ax, cw, cw, fW-2*cw, fH-2*cw, fr-cw, lw=0.6)
+    for i, (x, y) in enumerate(frame_screws):
+        ax.add_patch(Circle((x, y), 3.75, fc="#f4e3c3", ec="black", lw=LW)); ax.add_patch(Circle((x, y), 1.4, fc="white", ec="black", lw=0.6))
+        ax.text(x+4, y+3, f"R{i+1}", fontsize=6, color="#a00")
+    for x, y in lid_posts:
+        ax.add_patch(Circle((x, y), 4, fc="#d7ecd7", ec="black", lw=LW)); ax.add_patch(Circle((x, y), 1.1, fc="white", ec="black", lw=0.6))
+    ax.plot([fW/2]*2, [-3, fH+3], color="#2a2", lw=0.8, ls="-.")
+    ax.text(fW/2, fH+6, f"podział druku X={fW/2:.2f}", fontsize=7, color="#2a2", ha="center")
+    ax.add_patch(Rectangle((c_port[0], fH-cw), c_port[2], cw, fc="#c33", ec="#c33"))
+    hdim(ax, 0, fW, 0, -20, f"{fW:.2f}"); vdim(ax, 0, fH, 0, -14, f"{fH:.2f}")
+    hdim(ax, 0, 7, 0, -10, "7"); hdim(ax, fW/2-9, fW/2+9, fH, fH+10, "18")
+    ax.text(fW/2, fH/2+4, "żółte: stopki Ø7.5 h6 pod śruby R (łeb od góry, Ø5.2)", fontsize=7, ha="center")
+    ax.text(fW/2, fH/2-4, "zielone: słupki Ø8 h10 pod dekiel, pilot Ø2.2", fontsize=7, ha="center")
+    # dekiel
+    ax = fig.add_axes([0.51, 0.47, 0.46, 0.44]); ax.set_aspect("equal"); ax.axis("off")
+    ax.set_title(f"Tylny dekiel – grubość {lid_t}, krata 14/2.4, pełna ramka {lid_border}", fontsize=9, loc="left")
+    ax.set_xlim(-25, fW+12); ax.set_ylim(-28, fH+16)
+    rrect(ax, 0, 0, fW, fH, fr, lw=1.3)
+    lat(ax, lid_border, lid_border, lid_cut-12, fH-lid_border); lat(ax, lid_cut+14, lid_border, fW-lid_border, fH-lid_border)
+    for x, y in lid_posts:
+        ax.add_patch(Circle((x, y), 1.4, fc="white", ec="black", lw=LW))
+    for y in (22, 60, 98):
+        ax.add_patch(plt.Polygon([(lid_cut, y-4), (lid_cut+8, y-6.5), (lid_cut+8, y+6.5), (lid_cut, y+4)], fc="#cde", ec="black", lw=0.6))
+    ax.plot([lid_cut]*2, [-3, fH+3], color="#2a2", lw=0.8, ls="-.")
+    ax.text(lid_cut, fH+6, f"podział X={lid_cut} + 3 jaskółki", fontsize=7, color="#2a2", ha="center")
+    hdim(ax, 0, fW, 0, -20, f"{fW:.2f}"); vdim(ax, 0, fH, 0, -14, f"{fH:.2f}")
+    ax.text(fW/2, -10, "otwory Ø2.8 + stożek Ø5.4 (M2.5 wpuszczany)", fontsize=7, ha="center")
+    # ściana górna
+    ax = fig.add_axes([0.03, 0.05, 0.60, 0.36]); ax.set_aspect("equal"); ax.axis("off")
+    ax.set_title("Ściana górna – patrząc na ekran (USB+LAN do potwierdzenia)", fontsize=9, loc="left")
+    ax.set_xlim(-25, fW+15); ax.set_ylim(-24, cH+12)
+    rrect(ax, 0, 0, fW, cH, 0, lw=1.3); lat(ax, fr+2, 8, fW-fr-2, cH-7)
+    ox = fW - c_port[0] - c_port[2]
+    rrect(ax, ox, c_port[1], c_port[2], c_port[3], 3, fc="#fde2e2", ec="#c33")
+    ax.text(ox+c_port[2]/2, c_port[1]+c_port[3]/2, "USB + LAN ?", fontsize=8, ha="center", va="center", color="#c33")
+    hdim(ax, ox+c_port[2], fW, 0, -8, f"{fW-ox-c_port[2]:.1f}"); hdim(ax, ox, ox+c_port[2], cH, cH+7, f"{c_port[2]}")
+    vdim(ax, 0, c_port[1], ox, ox-6, f"{c_port[1]}"); vdim(ax, c_port[1], c_port[1]+c_port[3], ox, ox-12, f"{c_port[3]}")
+    vdim(ax, 0, 8, 0, -6, "8"); vdim(ax, cH-7, cH, 0, -6, "7"); vdim(ax, 0, cH, 0, -14, f"{cH}")
+    hdim(ax, 0, fW, 0, -18, f"{fW:.2f}")
+    fig.text(0.66, 0.36, "Montaż:", fontsize=10, weight="bold")
+    fig.text(0.66, 0.12, "1. Ekran w ramce, płyta na ramce.\n2. Elektronika na płycie (siatka Ø3).\n3. Koszyk (2 części) na płytę,\n    12× M2.5 ×16 przez stopki i płytę do ramki\n    (zamiast krótkich wkrętów płyty).\n4. Ogniwa, kable, test.\n5. Na koniec dekiel: 8× M2.5 ×8\n    w słupki koszyka.\n\nDruk: koszyk dnem do stołu, dekiel płasko.\nBez podpór.", fontsize=8.5, va="bottom")
+    return fig
+
 # =============================== EKRAN – DO SPRAWDZENIA ===============================
 def display_sheet():
     fig = sheet("EKRAN OSOYOO 7\" – WYMIARY DO SPRAWDZENIA",
@@ -318,7 +375,7 @@ def display_sheet():
           "Do sprawdzenia suwmiarką")
     return fig
 
-figs = [("1_ramka", frame_sheet()), ("1b_ramka_boki", frame_side_sheet()), ("2_plyta", plate_sheet()), ("4_garb", hump_sheet()), ("3_ekran_do_sprawdzenia", display_sheet())]
+figs = [("1_ramka", frame_sheet()), ("1b_ramka_boki", frame_side_sheet()), ("2_plyta", plate_sheet()), ("4_garb", hump_sheet()), ("5_koszyk", cage_sheet()), ("3_ekran_do_sprawdzenia", display_sheet())]
 with PdfPages(os.path.join(OUT, "rysunki.pdf")) as pdf:
     for name, f in figs:
         f.savefig(os.path.join(OUT, f"{name}.png"), dpi=130)
