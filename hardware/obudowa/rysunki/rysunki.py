@@ -292,7 +292,8 @@ def hump_sheet():
 # =============================== KOSZYK + DEKIEL ===============================
 cH, cw, lid_t, lid_border, lid_cut = 64, 2.2, 2.6, 9, 130
 lid_posts = [(x, y) for x in (7, fW/2-9, fW/2+9, fW-7) for y in (7, fH-7)]
-c_port = (hX+10.2, 35, 50, 19)   # górna ściana: x od lewej (od tyłu), z, szer., wys.
+c_port = (hX+10.2, 35, 50, 19)   # górna ściana: x od lewej (od tyłu), z, szer., wys. – jak w garbie
+lid_win = (round(hX+2.2+4+20, 2), round(hY+2.2+6+34.5, 2), 50, 19)   # okno w deklu: włącznik + USB-C UPS (jak okno w dachu garbu)
 def cage_sheet():
     fig = sheet("KOSZYK NA CAŁĄ RAMKĘ + TYLNY DEKIEL",
                 f"Ścianka ażurowa {fW:.2f} × {fH:.2f} × {cH} mm, grubość {cw}, przykręcana śrubami R1–R12 (M2.5 ×16) przez płytę do ramki. "
@@ -330,14 +331,20 @@ def cage_sheet():
     ax.text(lid_cut, fH+6, f"podział X={lid_cut} + 3 jaskółki", fontsize=7, color="#2a2", ha="center")
     hdim(ax, 0, fW, 0, -20, f"{fW:.2f}"); vdim(ax, 0, fH, 0, -14, f"{fH:.2f}")
     ax.text(fW/2, -10, "otwory Ø2.8 + stożek Ø5.4 (M2.5 wpuszczany)", fontsize=7, ha="center")
+    wx, wy, ww, wh = lid_win
+    ax.add_patch(Rectangle((wx-3, wy-3), ww+6, wh+6, fc="#ddd", ec="black", lw=0.6))
+    rrect(ax, wx, wy, ww, wh, 2, fc="#fde2e2", ec="#c33")
+    ax.text(wx+ww/2, wy+wh/2, "włącznik + USB-C UPS", fontsize=6.5, ha="center", va="center", color="#c33")
+    hdim(ax, 0, wx, wy, wy-6, f"{wx:.2f}"); hdim(ax, wx, wx+ww, wy+wh, wy+wh+5, f"{ww}")
+    vdim(ax, 0, wy, wx+ww, wx+ww+6, f"{wy:.2f}"); vdim(ax, wy, wy+wh, wx+ww, wx+ww+12, f"{wh}")
     # ściana górna
     ax = fig.add_axes([0.03, 0.05, 0.60, 0.36]); ax.set_aspect("equal"); ax.axis("off")
-    ax.set_title("Ściana górna – patrząc na ekran (USB+LAN do potwierdzenia)", fontsize=9, loc="left")
+    ax.set_title("Ściana górna – patrząc na ekran (okno USB+LAN Pi)", fontsize=9, loc="left")
     ax.set_xlim(-25, fW+15); ax.set_ylim(-24, cH+12)
     rrect(ax, 0, 0, fW, cH, 0, lw=1.3); lat(ax, fr+2, 8, fW-fr-2, cH-7)
     ox = fW - c_port[0] - c_port[2]
     rrect(ax, ox, c_port[1], c_port[2], c_port[3], 3, fc="#fde2e2", ec="#c33")
-    ax.text(ox+c_port[2]/2, c_port[1]+c_port[3]/2, "USB + LAN ?", fontsize=8, ha="center", va="center", color="#c33")
+    ax.text(ox+c_port[2]/2, c_port[1]+c_port[3]/2, "USB + LAN", fontsize=8, ha="center", va="center", color="#c33")
     hdim(ax, ox+c_port[2], fW, 0, -8, f"{fW-ox-c_port[2]:.1f}"); hdim(ax, ox, ox+c_port[2], cH, cH+7, f"{c_port[2]}")
     vdim(ax, 0, c_port[1], ox, ox-6, f"{c_port[1]}"); vdim(ax, c_port[1], c_port[1]+c_port[3], ox, ox-12, f"{c_port[3]}")
     vdim(ax, 0, 8, 0, -6, "8"); vdim(ax, cH-7, cH, 0, -6, "7"); vdim(ax, 0, cH, 0, -14, f"{cH}")

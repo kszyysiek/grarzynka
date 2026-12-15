@@ -296,7 +296,9 @@ lid_t = 2.6; lid_border = 9;
 lid_cut = 130; lid_dt_y = [22, 60, 98];
 // otwory w ściance: [ściana, początek wzdłuż ściany (widok od tyłu, od lewej/dołu), z od płyty, szer., wys.]
 // ściany: 0=dolna(y=0) 1=górna(y=fH) 2=lewa(x=0) 3=prawa(x=fW)
-c_ports = [ [1, hX+10.2, 35, 50, 19] ];   // USB+LAN – DO POTWIERDZENIA wymiarem
+c_ports = [ [1, hX+usb_lan[0], usb_lan[2], usb_lan[1], usb_lan[3]] ];   // USB+LAN Pi – jak w garbie
+// okno w deklu na włącznik + USB-C UPS-a: to samo miejsce co okno w dachu garbu (x, y na płycie, szer., wys.)
+lid_win = [hX+ups_win[0], hY+ups_win[1], ups_win[2], ups_win[3]];
 module wall_2d(len, ports){   // kratka ściany w płaszczyźnie (wzdłuż, z)
   difference(){
     lattice2d([fr+2, c_band_b], [len-fr-2, cH-c_band_t]);
@@ -351,7 +353,9 @@ module lid(){
       lattice2d([lid_border, lid_border], [fW-lid_border, fH-lid_border]);
       for(p=lid_posts) translate(p) circle(d=12);
       translate([lid_cut-12, 0]) square([26, fH]);     // pełny pas przy podziale (jaskółki)
+      translate([lid_win[0]-3, lid_win[1]-3]) square([lid_win[2]+6, lid_win[3]+6]);   // pełna ramka okna
     }
+    translate([lid_win[0], lid_win[1], -1]) rrect(lid_win[2], lid_win[3], lid_t+2, 2);
     for(p=lid_posts) translate([p[0], p[1], -1]) { cylinder(d=2.8, h=lid_t+2); translate([0,0,lid_t+1-1.4]) cylinder(d1=2.8, d2=5.4, h=1.41); }
   }
 }
