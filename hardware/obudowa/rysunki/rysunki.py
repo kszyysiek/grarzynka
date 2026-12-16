@@ -384,12 +384,14 @@ def display_sheet():
 
 
 # =============================== UKŁAD WNĘTRZA v4 ===============================
-stk, stkS = (110, 43), (88, 72, 56)
+ci = 5.8
+stk, stkS = (106, 37), (88, 72, 56)
+g_use = [(hX+22, hY-4.5), (hX+86, hY-4.5), (hX+150, hY-4.5), (hX+22, hY+hH+4.5), (hX+86, hY+hH+4.5)]
 off_w = 10
-wall_boards = [(0, 88, 58, 14, 20, "Sonoff ZBDongle-E"), (0, 150, 41, 14, 16, "nRF24 PA+LNA"), (2, 46, 28, 20, 15, "CC1101")]
-esp_box = (6, 10, 4); lily = (14, 10, 12)
-v4_ports = [(3, stk[1]+53, 4, 21, 54, "USB+LAN Pi"), (2, 3.7, 20, 14, 13, "USB ESP32"), (2, 97, 22, 14, 16, "USB LilyGO")]
-v4_lid_win = (122, 80, 50, 20)
+wall_boards = [(0, 84, 58, 14, 20, "Sonoff ZBDongle-E"), (0, 144, 41, 14, 16, "nRF24 PA+LNA"), (2, 46, 28, 20, 15, "CC1101")]
+esp_box = (12, 14, 4); lily = (20, 13, 12)
+v4_ports = [(3, stk[1]+53, 4, 21.6, 54, "USB+LAN Pi"), (2, 9.5, 24, 14, 13, "USB ESP32"), (2, 91, 25, 14, 16, "USB LilyGO")]
+v4_lid_win = (116, 76, 50, 20)
 def layout_sheet():
     fig = sheet("UKŁAD WNĘTRZA – pełne boki, mocowania na ścianach (v4)",
                 "Widok od tyłu (bez dekla), z = wysokość nad płytą. Powietrze: siatka Ø3 w płycie (od spodu) + krata w deklu. "
@@ -397,23 +399,25 @@ def layout_sheet():
     ax = fig.add_axes([0.03, 0.40, 0.55, 0.52]); ax.set_aspect("equal"); ax.axis("off")
     ax.set_title("Widok z góry (od tyłu)", fontsize=9, loc="left")
     ax.set_xlim(-25, fW+15); ax.set_ylim(-25, fH+12)
-    rrect(ax, 0, 0, fW, fH, fr, lw=1.3); rrect(ax, cw, cw, fW-2*cw, fH-2*cw, fr-cw, lw=0.6)
-    for x, y in frame_screws: ax.add_patch(Circle((x, y), 3.75, fc="#f4e3c3", ec="black", lw=0.5))
+    rrect(ax, 0, 0, fW, fH, fr, lw=0.6, ls=":"); rrect(ax, ci, ci, fW-2*ci, fH-2*ci, fr, lw=1.3); rrect(ax, ci+cw, ci+cw, fW-2*ci-2*cw, fH-2*ci-2*cw, fr-cw, lw=0.6)
+    for x, y in frame_screws: ax.add_patch(Circle((x, y), 1.4, fc="white", ec="#888", lw=0.5))
+    for x, y in g_use: ax.add_patch(Rectangle((x-6, y-6), 12, 12, fc="#f6d1d4", ec="black", lw=0.5)); ax.add_patch(Circle((x, y), 1.7, fc="white", ec="black", lw=0.5))
+    ax.text(fW/2, -8, f"koszyk {fW-2*ci:.2f} × {fH-2*ci:.2f} (cofnięty {ci} od krawędzi płyty) – śruby R1–R12 płyty zostają na zewnątrz", fontsize=6.5, ha="center")
     ax.add_patch(Rectangle(stk, stkS[0], stkS[1], fc="#ddd", ec="black", lw=0.8))
     ax.text(stk[0]+stkS[0]/2, stk[1]+22, "Pi 5 + UPS HAT (E)\nstoi na boku 88×72×56\n(pozycja ZE ZDJĘĆ – sprawdź)", fontsize=7, ha="center", va="center")
     ax.add_patch(Rectangle((stk[0]+1, stk[1]+54), 85, 1.6, fc="#2a8a4a", ec="none"))
     ax.add_patch(Rectangle((v4_lid_win[0], v4_lid_win[1]), v4_lid_win[2], v4_lid_win[3], fc="none", ec="#c33", ls="--", lw=0.9))
     ax.text(v4_lid_win[0]+v4_lid_win[2]/2, v4_lid_win[1]+v4_lid_win[3]+2, "okno w deklu: USB-C + włącznik UPS", fontsize=6, color="#c33", ha="center")
-    ax.add_patch(Rectangle((esp_box[0], cw+esp_box[2]), 56.8, 13.65, fc="#c9d6f2", ec="black", lw=0.8))
-    ax.text(esp_box[0]+28, cw+esp_box[2]+7, "ESP32 w pudełku", fontsize=6.5, ha="center", va="center")
-    ax.add_patch(Rectangle((lily[0], fH-cw-lily[2]-1.6), 64.47, 1.6, fc="black"))
-    ax.text(lily[0]+32, fH-cw-lily[2]-6, "LilyGO T3 (2 śruby M2)", fontsize=6.5, ha="center")
+    ax.add_patch(Rectangle((esp_box[0], ci+cw+esp_box[2]), 56.8, 13.65, fc="#c9d6f2", ec="black", lw=0.8))
+    ax.text(esp_box[0]+28, ci+cw+esp_box[2]+7, "ESP32 w pudełku", fontsize=6.5, ha="center", va="center")
+    ax.add_patch(Rectangle((lily[0], fH-ci-cw-lily[2]-1.6), 64.47, 1.6, fc="black"))
+    ax.text(lily[0]+32, fH-ci-cw-lily[2]-6, "LilyGO T3 (2 śruby M2)", fontsize=6.5, ha="center")
     for w, a, L, zb, H, n in wall_boards:
-        if w == 0: ax.add_patch(Rectangle((a, cw+off_w-0.8), L, 1.6, fc="#2a8a4a")); ax.text(a+L/2, cw+off_w+3, n, fontsize=6, ha="center")
-        if w == 2: ax.add_patch(Rectangle((cw+off_w-0.8, a), 1.6, L, fc="#2a8a4a")); ax.text(cw+off_w+3, a+L/2, n, fontsize=6, va="center", rotation=90)
+        if w == 0: ax.add_patch(Rectangle((a, ci+cw+off_w-0.8), L, 1.6, fc="#2a8a4a")); ax.text(a+L/2, ci+cw+off_w+3, n, fontsize=6, ha="center")
+        if w == 2: ax.add_patch(Rectangle((ci+cw+off_w-0.8, a), 1.6, L, fc="#2a8a4a")); ax.text(ci+cw+off_w+3, a+L/2, n, fontsize=6, va="center", rotation=90)
     for w, u, z, wd, ht, n in v4_ports:
-        if w == 2: ax.add_patch(Rectangle((-1, u), cw+2, wd, fc="#c33"))
-        if w == 3: ax.add_patch(Rectangle((fW-cw-1, u), cw+2, wd, fc="#c33"))
+        if w == 2: ax.add_patch(Rectangle((ci-1, u), cw+2, wd, fc="#c33"))
+        if w == 3: ax.add_patch(Rectangle((fW-ci-cw-1, u), cw+2, wd, fc="#c33"))
     hdim(ax, 0, fW, 0, -18, f"{fW:.2f}"); vdim(ax, 0, fH, 0, -16, f"{fH:.2f}")
     hdim(ax, 0, stk[0], stk[1], stk[1]-6, f"{stk[0]}"); vdim(ax, 0, stk[1], stk[0]+stkS[0], stk[0]+stkS[0]+5, f"{stk[1]}")
     # rozwinięte ściany
@@ -444,10 +448,10 @@ def layout_sheet():
     wall([0.03, 0.06, 0.30, 0.30], 2, "Ściana lewa (x=0) – u = y", fH)
     wall([0.34, 0.06, 0.30, 0.30], 3, "Ściana prawa (x=fW) – u = y", fH)
     fig.text(0.67, 0.08, "Do sprawdzenia przed drukiem:\n"
-             "1. Pakiet Pi+UPS: x 110..198, y 43..115 (ze zdjęć).\n   Pi od strony górnej ściany, USB/LAN w prawą.\n"
+             "1. Pakiet Pi+UPS: x 106..194, y 37..109 (ze zdjęć).\n   Pi od strony górnej ściany, USB/LAN w prawą.\n"
              "2. Wymiary płytek w prowadnicach:\n   Sonoff 58×20, nRF24 41×16, CC1101 28×15\n   (luz 0.3 mm na stronę).\n"
              "3. Gniazda UPS pod oknem w deklu.\n\n"
-             "Wkręty: ESP32 2× M2.5×8, LilyGO 2× M2×6.\nPrawy górny słupek dekla usunięty (otwór USB/LAN).", fontsize=8, va="bottom")
+             "Koszyk: 5× M3×12 od środka w tulejki G (wkładki).\nStare śruby R1–R12 płyty bez zmian.\nWkręty: ESP32 2× M2.5×8, LilyGO 2× M2×6.\nDekiel 7× M2.5×8.", fontsize=8, va="bottom")
     return fig
 
 figs = [("6_uklad_wnetrza", layout_sheet()), ("1_ramka", frame_sheet()), ("1b_ramka_boki", frame_side_sheet()), ("2_plyta", plate_sheet()), ("4_garb", hump_sheet()), ("5_koszyk", cage_sheet()), ("3_ekran_do_sprawdzenia", display_sheet())]
