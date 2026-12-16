@@ -294,7 +294,7 @@ c_band_b = 8;         // pełny pas na dole
 c_band_t = 7;         // pełny pas u góry
 c_boss_d = 7.5; c_boss_h = 6; g_foot_h = ear_z+4;     // stopki pod śruby R (M2.5 ~16 mm przez stopkę+płytę do ramki)
 lid_post_d = 8; lid_post_h = 10; // słupki pod dekiel (pilot Ø2.2 – wkręt M2.5)
-lid_posts = [ for(x=[ci+5, fW/2-9, fW/2+9, fW-ci-5]) for(y=[ci+5, fH-ci-5]) if(!(x==fW-ci-5 && y==fH-ci-5)) [x,y] ];   // bez prawego górnego – tam otwór USB/LAN Pi
+lid_posts = [ for(x=[ci+5, fW/2-9, fW/2+20, fW-ci-5]) for(y=[ci+5, fH-ci-5]) if(!(x==fW-ci-5 && y==fH-ci-5)) [x,y] ];   // bez prawego górnego – tam otwór USB/LAN Pi
 lid_t = 2.6; lid_border = 9;
 lid_cut = 130; lid_dt_y = [22, 55, 104];
 // ================= v4: UKŁAD WNĘTRZA (widok od tyłu: x od lewej, y od dołu) =================
@@ -321,10 +321,11 @@ c_ports = [ [3, stk[1]+53, 4, 21.6, 54],        // USB + LAN Pi (prawa ściana)
             [2, 91, 25, 14, 16] ];              // USB LilyGO T3 (lewa)
 // okno w deklu nad gniazdami UPS (USB-C ładowanie, 5V OUT, włącznik) – patrzą w górę
 lid_win = [116, 76, 50, 20];
-// Pi przykręcone od góry przez dekiel w swoje dystanse (rozstaw otworów Pi 58 × 49) – POZYCJA DO SPRAWDZENIA
-pi_hole0 = [stk[0]+4.5, stk[1]+11.5];      // otwór Pi najbliżej lewego dolnego rogu (widok od tyłu)
-pi_top = [ for(dx=[0,58]) for(dy=[0,49]) pi_hole0+[dx,dy] ];
-pi_gap = 6;                                  // od wierzchu dystansu do spodu dekla (tulejki)
+// Pi stoi na boku płytką do górnej ściany -> przykręcane przez górną ścianę (rozstaw otworów Pi 58 × 49)
+// u = x otworu, z = wysokość nad płytą. Pi: x stk+1..stk+86, USB/LAN po prawej, spód płytki na z = pi_z0
+pi_z0 = 0;
+pi_wall = [ for(dx=[3.5, 61.5]) for(dz=[3.5, 52.5]) [stk[0]+1+dx, pi_z0+dz] ];
+pi_boss_l = (fH-ci-cw) - (stk[1]+54+1.6);   // od ściany do płytki Pi (tulejka opiera się o płytkę)
 
 module wbox(w,u0,u1,n0,n1,z0,z1){
   if(w==0) translate([u0, ci+cw+n0, z0]) cube([u1-u0, n1-n0, z1-z0]);
@@ -376,6 +377,10 @@ module wall_mounts(){
   for(b=wall_boards) rails(b);
   esp_rails();
   for(h=lily_holes) wcyl(1, h[0], h[1], -0.5, lily[2], 6);
+  for(h=pi_wall) hull(){   // tulejki pod śruby Pi (z klinem do dołu – druk bez podpór)
+    wbox_c(1, h[0], h[1], -0.5, pi_boss_l, 7);
+    wbox(1, h[0]-0.3, h[0]+0.3, -0.5, pi_boss_l, max(0, h[1]-7), max(0, h[1]-7)+0.3);
+  }
   // podpórka LilyGO pod końcem z USB (płytka opiera się dolną krawędzią)
   difference(){
     wbox(1, lily[0]+4, lily[0]+10, -0.5, lily[2]+3, 0, lily[1]+3);
@@ -384,6 +389,8 @@ module wall_mounts(){
 }
 module wall_mount_holes(){
   for(h=lily_holes) wbox_c(1, h[0], h[1], -1.2, lily[2]+1, 1.7);
+  for(h=pi_wall) { wbox_c(1, h[0], h[1], -cw-1, pi_boss_l+1, 2.9);      // przelot M2.5 do dystansu Pi
+                   wbox_c(1, h[0], h[1], -cw-1, -cw+1.2, 5.6); }         // gniazdo łba od zewnątrz
 }
 module wall_2d(len, ports){   // kratka ściany w płaszczyźnie (wzdłuż, z)
   difference(){
@@ -435,12 +442,11 @@ module lid(){
     translate([0,0,-1]) linear_extrude(lid_t+2) difference(){
       lattice2d([ci+lid_border, ci+lid_border], [fW-ci-lid_border, fH-ci-lid_border]);
       for(p=lid_posts) translate(p) circle(d=12);
-      for(p=pi_top) translate(p) circle(d=11);
       translate([lid_cut-12, 0]) square([26, fH]);     // pełny pas przy podziale (jaskółki)
       translate([lid_win[0]-3, lid_win[1]-3]) square([lid_win[2]+6, lid_win[3]+6]);   // pełna ramka okna
     }
     translate([lid_win[0], lid_win[1], -1]) rrect(lid_win[2], lid_win[3], lid_t+2, 2);
-    for(p=concat(lid_posts, pi_top)) translate([p[0], p[1], -1]) { cylinder(d=2.8, h=lid_t+2); translate([0,0,lid_t+1-1.4]) cylinder(d1=2.8, d2=5.4, h=1.41); }
+    for(p=lid_posts) translate([p[0], p[1], -1]) { cylinder(d=2.8, h=lid_t+2); translate([0,0,lid_t+1-1.4]) cylinder(d1=2.8, d2=5.4, h=1.41); }
   }
 }
 module lid_dt(extra=0){
@@ -472,7 +478,6 @@ else if(part=="frame_R") frame_R();
 else if(part=="plate_L") plate_L();
 else if(part=="plate_R") plate_R();
 else if(part=="strap") strap(0);
-else if(part=="pi_tulejki") for(i=[0:3]) translate([i*10,0,0]) difference(){ cylinder(d=6,h=pi_gap,$fn=40); translate([0,0,-1]) cylinder(d=2.9,h=pi_gap+2,$fn=24); }
 else if(part=="tulejki") for(i=[0:3],j=[0:1]) translate([i*12,j*12,0]) difference(){ cylinder(d=7,h=spacer_h,$fn=48); translate([0,0,-1]) cylinder(d=3.4,h=spacer_h+2,$fn=32); }
 else if(part=="plate") plate();
 else if(part=="hump") hump();
