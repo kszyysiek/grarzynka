@@ -316,9 +316,7 @@ esp_off = 16;   // odstęp płytki od ściany – ok. 12 mm powietrza za element
 lily = [20, 13, 12];                 // u początku (strona USB), z spodu, odsunięcie od ściany
 lily_holes = [ [lily[0]+64.47-2.56, lily[1]+29-3.41], [lily[0]+64.47-2.56, lily[1]+29-25.56] ];
 // otwory w ścianach: [ściana, u0, z0, szer., wys.]
-c_ports = [ [3, stk[1]+53, 4, 21.6, 54],        // USB + LAN Pi (prawa ściana)
-            [2, 14.5, 21, 14, 14],              // USB ESP32 (lewa)
-            [2, 91, 25, 14, 16] ];              // USB LilyGO T3 (lewa)
+c_ports = [ [3, stk[1]+53, 4, 21.6, 54] ];      // USB + LAN Pi (prawa ściana); boczne USB ESP32/LilyGO usunięte
 // okno w deklu nad gniazdami UPS (USB-C ładowanie, 5V OUT, włącznik) – patrzą w górę
 lid_win = [116, 76, 50, 20];
 // Pi stoi na boku płytką do górnej ściany -> przykręcane przez górną ścianę (rozstaw otworów Pi 58 × 49)

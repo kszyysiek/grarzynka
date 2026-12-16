@@ -390,7 +390,7 @@ g_use = [(hX+22, hY-4.5), (hX+86, hY-4.5), (hX+150, hY-4.5), (hX+22, hY+hH+4.5),
 off_w = 10
 wall_boards = [(0, 84, 58, 14, 20, "Sonoff ZBDongle-E"), (0, 144, 41, 14, 16, "nRF24 PA+LNA"), (2, 46, 28, 20, 15, "CC1101")]
 esp_dk = (12, 55, 14, 28); esp_off = 16; lily = (20, 13, 12)
-v4_ports = [(3, stk[1]+53, 4, 21.6, 54, "USB+LAN Pi"), (2, 14.5, 21, 14, 14, "USB ESP32"), (2, 91, 25, 14, 16, "USB LilyGO")]
+v4_ports = [(3, stk[1]+53, 4, 21.6, 54, "USB+LAN Pi")]
 v4_lid_win = (116, 76, 50, 20)
 def layout_sheet():
     fig = sheet("UKŁAD WNĘTRZA – pełne boki, mocowania na ścianach (v4)",
