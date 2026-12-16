@@ -296,6 +296,7 @@ c_boss_d = 7.5; c_boss_h = 6; g_foot_h = ear_z+4;     // stopki pod śruby R (M2
 lid_post_d = 8; lid_post_h = 10; // słupki pod dekiel (pilot Ø2.2 – wkręt M2.5)
 lid_posts = [ for(x=[ci+5, fW/2-9, fW/2+20, fW-ci-5]) for(y=[ci+5, fH-ci-5]) if(!(x==fW-ci-5 && y==fH-ci-5)) [x,y] ];   // bez prawego górnego – tam otwór USB/LAN Pi
 lid_t = 2.6; lid_border = 9;
+lid_txt = "KOSMENDA"; lid_txt_box = [20, fH/2-11, 92, 22]; lid_txt_h = 0.8;   // tabliczka z napisem (lewa połowa dekla)
 lid_cut = 130; lid_dt_y = [22, 55, 104];
 // ================= v4: UKŁAD WNĘTRZA (widok od tyłu: x od lewej, y od dołu) =================
 // Ściany pełne (powietrze: siatka Ø3 w płycie od spodu + krata w deklu). Na ścianach mocowania płytek i otwory.
@@ -445,10 +446,15 @@ module lid(){
       for(p=lid_posts) translate(p) circle(d=12);
       translate([lid_cut-12, 0]) square([26, fH]);     // pełny pas przy podziale (jaskółki)
       translate([lid_win[0]-3, lid_win[1]-3]) square([lid_win[2]+6, lid_win[3]+6]);   // pełna ramka okna
+      translate([lid_txt_box[0], lid_txt_box[1]]) square([lid_txt_box[2], lid_txt_box[3]]);   // pełna tabliczka pod napis
     }
     translate([lid_win[0], lid_win[1], -1]) rrect(lid_win[2], lid_win[3], lid_t+2, 2);
     for(p=lid_posts) translate([p[0], p[1], -1]) { cylinder(d=2.8, h=lid_t+2); translate([0,0,lid_t+1-1.4]) cylinder(d1=2.8, d2=5.4, h=1.41); }
   }
+  // napis wypukły na zewnętrznej stronie dekla
+  translate([lid_txt_box[0]+lid_txt_box[2]/2, lid_txt_box[1]+lid_txt_box[3]/2, lid_t-0.01])
+    linear_extrude(lid_txt_h+0.01) resize([lid_txt_box[2]-10, 0], auto=true)
+      text(lid_txt, size=12, font="Liberation Sans:style=Bold", halign="center", valign="center");
 }
 module lid_dt(extra=0){
   translate([-1,-1,-10]) cube([lid_cut+1+extra, fH+2, 30]);
