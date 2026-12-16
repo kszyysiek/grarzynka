@@ -308,15 +308,16 @@ off_w = 10; slot_w = 2.0; slot_d = 1.6; rl_cl = 0.3;
 wall_boards = [ [0,  84, 58, 14, 20, "Sonoff ZBDongle-E"],
                 [0, 144, 41, 14, 16, "nRF24L01 PA+LNA"],
                 [2,  46, 28, 20, 15, "CC1101 433"] ];
-// pudełko ESP32 (v3_esp32_box) na dolnej ścianie, dnem do ściany na 2 tulejkach (otwory co 24), USB w lewą ścianę
-esp_box = [12, 14, 4];                // x początku, z spodu, odsunięcie od ściany
-esp_holes_u = [esp_box[0]+16.12, esp_box[0]+40.12];  esp_hole_z = esp_box[1]+16.55;
+// ESP32 DevKit (38 pin, bez pudełka) na dolnej ścianie, wsuwany od góry; elementy do ściany, piny do środka
+// [u początku (strona USB), dł., z spodu, wys.]  luz większy, bo klony mają 54–56 × 27–29 mm
+esp_dk = [12, 55, 14, 28]; esp_cl = 0.8; esp_sd = 2.4;
+esp_off = 16;   // odstęp płytki od ściany – ok. 12 mm powietrza za elementami (chłodzenie)
 // LilyGO T3 na górnej ścianie: płytka 64.5×27, 2 otwory Ø2 na końcu bez USB, USB w lewą ścianę
 lily = [20, 13, 12];                 // u początku (strona USB), z spodu, odsunięcie od ściany
 lily_holes = [ [lily[0]+64.47-2.56, lily[1]+29-3.41], [lily[0]+64.47-2.56, lily[1]+29-25.56] ];
 // otwory w ścianach: [ściana, u0, z0, szer., wys.]
 c_ports = [ [3, stk[1]+53, 4, 21.6, 54],        // USB + LAN Pi (prawa ściana)
-            [2, 9.5, 24, 14, 13],               // USB ESP32 (lewa)
+            [2, 14.5, 21, 14, 14],              // USB ESP32 (lewa)
             [2, 91, 25, 14, 16] ];              // USB LilyGO T3 (lewa)
 // okno w deklu nad gniazdami UPS (USB-C ładowanie, 5V OUT, włącznik) – patrzą w górę
 lid_win = [116, 76, 50, 20];
@@ -355,9 +356,21 @@ module rails(b){   // 2 słupki z rowkiem 2 mm, od płyty do góry (płytkę wsu
     wbox(w, a+L-slot_d-1, a+L+rl_cl-1, off_w+slot_w/2-0.01, off_w+3, zb, cH+1);
   }
 }
+module esp_rails(){   // prowadnice ESP32: ząb od środka na całej wysokości, od ściany tylko dolne 4 mm (USB i moduł przechodzą)
+  w=0; a=esp_dk[0]; L=esp_dk[1]; zb=esp_dk[2]; H=esp_dk[3];
+  difference(){
+    union(){ wbox(w, a-4-esp_cl, a+esp_sd, -0.5, esp_off+2, 0, cH-0.5);
+             wbox(w, a+L-esp_sd, a+L+4+esp_cl, -0.5, esp_off+2, 0, cH-0.5); }
+    for(e=[[a-esp_cl, a+esp_sd+1], [a+L-esp_sd-1, a+L+esp_cl]]) {
+      wbox(w, e[0], e[1], esp_off-slot_w/2, esp_off+slot_w/2, zb, cH+1);          // rowek
+      wbox(w, e[0], e[1], 1.5, esp_off-slot_w/2+0.01, zb+4, cH+1);             // miejsce na elementy od strony ściany
+    }
+    wbox(w, a-4-esp_cl-1, a+0.5, 1.5, esp_off+3, zb+H/2-7, zb+H/2+7);           // przejście na wtyk USB
+  }
+}
 module wall_mounts(){
   for(b=wall_boards) rails(b);
-  for(u=esp_holes_u) wcyl(0, u, esp_hole_z, -0.5, esp_box[2], 7);
+  esp_rails();
   for(h=lily_holes) wcyl(1, h[0], h[1], -0.5, lily[2], 6);
   // podpórka LilyGO pod końcem z USB (płytka opiera się dolną krawędzią)
   difference(){
@@ -366,7 +379,6 @@ module wall_mounts(){
   }
 }
 module wall_mount_holes(){
-  for(u=esp_holes_u) wbox_c(0, u, esp_hole_z, -1.2, esp_box[2]+1, 2.2);
   for(h=lily_holes) wbox_c(1, h[0], h[1], -1.2, lily[2]+1, 1.7);
 }
 module wall_2d(len, ports){   // kratka ściany w płaszczyźnie (wzdłuż, z)
@@ -441,7 +453,10 @@ module layout_parts(){   // bryły elektroniki do podglądu układu (z = od wier
   color([0.1,0.55,0.25]) translate(stk+[1,54,0]) cube([85, 1.6, 56]);                    // Pi
   color([0.7,0.7,0.72]) translate(stk+[85,55.6,2]) cube([4, 16, 52]);                    // USB/LAN Pi
   color([0.9,0.9,0.9]) translate([lid_win[0]+4, stk[1]+45.6, 50]) cube([40, 7, 6]);      // gniazda UPS
-  color([0.2,0.35,0.8]) translate([esp_box[0], ci+cw+esp_box[2], esp_box[1]]) cube([56.8, 13.65, 33.1]);  // pudełko ESP32
+  color([0.1,0.1,0.12]) wbox(0, esp_dk[0], esp_dk[0]+esp_dk[1], esp_off-0.8, esp_off+0.8, esp_dk[2], esp_dk[2]+esp_dk[3]);   // ESP32 DevKit
+  color([0.75,0.75,0.78]) wbox(0, esp_dk[0]+esp_dk[1]-19, esp_dk[0]+esp_dk[1], esp_off-0.8-3.2, esp_off-0.8, esp_dk[2]+5, esp_dk[2]+23);   // moduł WROOM-32U
+  color([0.85,0.85,0.85]) wbox(0, esp_dk[0]-1, esp_dk[0]+6, esp_off-0.8-3.2, esp_off-0.8, esp_dk[2]+esp_dk[3]/2-4, esp_dk[2]+esp_dk[3]/2+4);   // USB
+  color([0.9,0.75,0.2]) for(z=[esp_dk[2]+1.3, esp_dk[2]+esp_dk[3]-1.3]) wbox(0, esp_dk[0]+3, esp_dk[0]+esp_dk[1]-3, esp_off+0.8, esp_off+8.8, z-1.2, z+1.2);   // piny
   color([0.1,0.1,0.1]) translate([lily[0], fH-ci-cw-lily[2]-1.6, lily[1]]) cube([64.47, 1.6, 27]);       // LilyGO
   color([0.9,0.9,0.95]) translate([lily[0]+10, fH-ci-cw-lily[2]-1.6-4, lily[1]+6]) cube([33, 4, 19]);   // OLED
   for(b=wall_boards) color([0.1,0.45,0.2]) wbox(b[0], b[1], b[1]+b[2], off_w-0.8, off_w+0.8, b[3], b[3]+b[4]);
