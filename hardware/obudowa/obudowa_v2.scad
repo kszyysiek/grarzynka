@@ -426,6 +426,9 @@ module cage_ring(){
     if(!c_solid) for(x=[-1, fW-cw-1]) translate([x, 0, 0]) rotate([90,0,90]) linear_extrude(cw+2) wall_2d(fH, [fH/2]);
     // otwory na porty
     for(o=c_ports) wport(o[0], o[1], o[2], o[3], o[4]);
+    // kratka w górnej ścianie między mocowaniami Pi – na wentylator Pi
+    translate([0, fH-ci+1, 0]) rotate([90,0,0]) linear_extrude(cw+2)
+      lattice2d([pi_wall[0][0]+6, pi_wall[0][1]+6], [pi_wall[3][0]-6, pi_wall[3][1]-6]);
     wall_mount_holes();
     // stopki G: kieszeń na tulejkę Ø8 h5 od spodu + przelot M3
     for(g=g_use) translate([g[0], g[1], -1]) { cylinder(d=8.8, h=ear_z+0.4+1); cylinder(d=3.4, h=g_foot_h+2); }

@@ -447,7 +447,10 @@ def layout_sheet():
             ax.text(lily[0]+30, lily[1]+13, "LilyGO T3 64.5×27\n2 tulejki Ø6 ×12, M2", fontsize=6, ha="center", va="center")
             px = [stk[0]+1+3.5, stk[0]+1+61.5]; pz = [3.5, 52.5]
             ax.add_patch(Rectangle((stk[0]+1, 0), 85, 56, fc="#d8efd8", ec="#2a8a4a", lw=0.6, ls="--"))
-            ax.text(stk[0]+43, 28, "Pi (za ścianą)\n4× M2.5 od zewnątrz\nprzez tulejki Ø7 w dystanse Pi", fontsize=6, ha="center", va="center")
+            kx0, kx1, kz0, kz1 = px[0]+6, px[1]-6, pz[0]+6, pz[1]-6
+            ax.add_patch(Rectangle((kx0, kz0), kx1-kx0, kz1-kz0, fc="#fff3c4", ec="#b8860b", lw=0.8, hatch="xx"))
+            ax.text((kx0+kx1)/2, (kz0+kz1)/2, f"KRATKA wentylator\n{kx1-kx0:.0f}×{kz1-kz0:.0f}", fontsize=6, ha="center", va="center", bbox=dict(fc="white", ec="none", pad=1))
+            ax.text(stk[0]+43, -9, "Pi (za ścianą): 4× M2.5 od zewnątrz przez tulejki Ø7", fontsize=6, ha="center", va="center")
             for x in px:
                 for z in pz: ax.add_patch(Circle((x, z), 3.5, fc="#f6d1d4", ec="black", lw=0.5)); ax.add_patch(Circle((x, z), 1.45, fc="white", ec="black", lw=0.5))
             hdim(ax, 0, px[0], 60, 62, f"{px[0]}"); hdim(ax, px[0], px[1], 60, 62, "58"); vdim(ax, pz[0], pz[1], px[1], px[1]+6, "49"); vdim(ax, 0, pz[0], px[1], px[1]+12, "3.5")
@@ -459,7 +462,7 @@ def layout_sheet():
     fig.text(0.67, 0.08, "Do sprawdzenia przed drukiem:\n"
              "1. Pakiet Pi+UPS: x 106..194, y 37..109 (ze zdjęć).\n   Pi od strony górnej ściany, USB/LAN w prawą.\n"
              "2. Wymiary płytek w prowadnicach:\n   Sonoff 58×20, nRF24 41×16, CC1101 28×15\n   (luz 0.3 mm na stronę); ESP32 54–56 × 28\n   (luz 0.8 mm, 16 mm od ściany – chłodzenie).\n"
-             "3. Gniazda UPS pod oknem w deklu.\n4. Otwory Pi w górnej ścianie: x 110.5 / 168.5,\n   z 3.5 / 52.5 nad płytą (rozstaw 58×49).\n\n"
+             "3. Gniazda UPS pod oknem w deklu.\n4. Otwory Pi w górnej ścianie: x 110.5 / 168.5,\n   z 3.5 / 52.5 nad płytą (rozstaw 58×49).\n   Kratka na wentylator Pi: x 116.5–162.5, z 9.5–46.5.\n\n"
              "Koszyk: 5× M3×12 od środka w tulejki G (wkładki).\nStare śruby R1–R12 płyty bez zmian.\nWkręty: LilyGO 2× M2×6, Pi 4× M2.5×25 przez ścianę.\nDekiel 7× M2.5×8.", fontsize=8, va="bottom")
     return fig
 
