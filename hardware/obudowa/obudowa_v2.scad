@@ -457,6 +457,7 @@ else if(part=="cage_R") cage_R();
 else if(part=="lid") lid();
 else if(part=="lid_L") lid_L();
 else if(part=="lid_R") lid_R();
+else if(part=="full") { frame(); translate([0,0,fD]) plate(); translate([0,0,fD+pT]) { cage_ring(); layout_parts(); translate([0,0,cH+30]) lid(); } }
 else if(part=="layout") { color([0.35,0.45,0.2]) translate([0,0,-pT]) plate(); color([0.95,0.6,0.62]) cage_ring(); layout_parts(); }
 else if(part=="cage_preview") { color([0.35,0.45,0.2]) plate(); color([0.95,0.5,0.55]) translate([0,0,pT]) cage_ring(); color([0.8,0.8,0.85,0.8]) translate([0,0,pT+cH+15]) lid(); }
 else if(part=="hump_print") translate([0,hH,hD]) rotate([180,0,0]) hump();   // dachem do stołu
