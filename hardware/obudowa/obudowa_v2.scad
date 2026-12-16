@@ -291,14 +291,81 @@ c_band_b = 8;         // pełny pas na dole
 c_band_t = 7;         // pełny pas u góry
 c_boss_d = 7.5; c_boss_h = 6;     // stopki pod śruby R (M2.5 ~16 mm przez stopkę+płytę do ramki)
 lid_post_d = 8; lid_post_h = 10; // słupki pod dekiel (pilot Ø2.2 – wkręt M2.5)
-lid_posts = [ for(x=[7, fW/2-9, fW/2+9, fW-7]) for(y=[7, fH-7]) [x,y] ];
+lid_posts = [ for(x=[7, fW/2-9, fW/2+9, fW-7]) for(y=[7, fH-7]) if(!(x==fW-7 && y==fH-7)) [x,y] ];   // bez prawego górnego – tam otwór USB/LAN Pi
 lid_t = 2.6; lid_border = 9;
-lid_cut = 130; lid_dt_y = [22, 60, 98];
-// otwory w ściance: [ściana, początek wzdłuż ściany (widok od tyłu, od lewej/dołu), z od płyty, szer., wys.]
-// ściany: 0=dolna(y=0) 1=górna(y=fH) 2=lewa(x=0) 3=prawa(x=fW)
-c_ports = [ [1, hX+usb_lan[0], usb_lan[2], usb_lan[1], usb_lan[3]] ];   // USB+LAN Pi – jak w garbie
-// okno w deklu na włącznik + USB-C UPS-a: to samo miejsce co okno w dachu garbu (x, y na płycie, szer., wys.)
-lid_win = [hX+ups_win[0], hY+ups_win[1], ups_win[2], ups_win[3]];
+lid_cut = 130; lid_dt_y = [22, 60, 110];
+// ================= v4: UKŁAD WNĘTRZA (widok od tyłu: x od lewej, y od dołu) =================
+// Ściany pełne (powietrze: siatka Ø3 w płycie od spodu + krata w deklu). Na ścianach mocowania płytek i otwory.
+// ściany: 0=dolna(y=0) 1=górna(y=fH) 2=lewa(x=0) 3=prawa(x=fW);  u = współrzędna wzdłuż ściany (x dla 0/1, y dla 2/3)
+c_solid = true;
+// pakiet Pi+UPS stoi na boku (płytki pionowo), Pi od strony górnej ściany, USB/LAN Pi w prawą ścianę
+stk = [110, 43, 0]; stkS = [88, 72, 56];            // ZAŁOŻENIE ze zdjęć – do sprawdzenia linijką
+// prowadnice (wsuwane od góry) na płytki bez otworów: [ściana, u początku płytki, dł. płytki, z spodu, wys., nazwa]
+off_w = 10; slot_w = 2.0; slot_d = 1.6; rl_cl = 0.3;
+wall_boards = [ [0,  88, 58, 14, 20, "Sonoff ZBDongle-E"],
+                [0, 150, 41, 14, 16, "nRF24L01 PA+LNA"],
+                [2,  46, 28, 20, 15, "CC1101 433"] ];
+// pudełko ESP32 (v3_esp32_box) na dolnej ścianie, dnem do ściany na 2 tulejkach (otwory co 24), USB w lewą ścianę
+esp_box = [6, 10, 4];                // x początku, z spodu, odsunięcie od ściany
+esp_holes_u = [6+16.12, 6+40.12];  esp_hole_z = 10+16.55;
+// LilyGO T3 na górnej ścianie: płytka 64.5×27, 2 otwory Ø2 na końcu bez USB, USB w lewą ścianę
+lily = [14, 10, 12];                 // u początku (strona USB), z spodu, odsunięcie od ściany
+lily_holes = [ [14+64.47-2.56, 10+29-3.41], [14+64.47-2.56, 10+29-25.56] ];
+// otwory w ścianach: [ściana, u0, z0, szer., wys.]
+c_ports = [ [3, stk[1]+53, 4, 21, 54],          // USB + LAN Pi (prawa ściana)
+            [2, 3.7, 20, 14, 13],               // USB ESP32 (lewa)
+            [2, 97, 22, 14, 16] ];              // USB LilyGO T3 (lewa)
+// okno w deklu nad gniazdami UPS (USB-C ładowanie, 5V OUT, włącznik) – patrzą w górę
+lid_win = [122, 80, 50, 20];
+
+module wbox(w,u0,u1,n0,n1,z0,z1){
+  if(w==0) translate([u0, cw+n0, z0]) cube([u1-u0, n1-n0, z1-z0]);
+  if(w==1) translate([u0, fH-cw-n1, z0]) cube([u1-u0, n1-n0, z1-z0]);
+  if(w==2) translate([cw+n0, u0, z0]) cube([n1-n0, u1-u0, z1-z0]);
+  if(w==3) translate([fW-cw-n1, u0, z0]) cube([n1-n0, u1-u0, z1-z0]);
+}
+module wcyl(w,u,z,n0,n1,d){   // walec prostopadły do ściany, z klinem 45° pod spodem (druk bez podpór)
+  hull(){
+    wbox_c(w,u,z,n0,n1,d);
+    wbox(w, u-0.3, u+0.3, n0, n1, z-d/2-d/2, z-d/2-d/2+0.3);
+  }
+}
+module wbox_c(w,u,z,n0,n1,d){
+  if(w==0) translate([u, cw+n0, z]) rotate([-90,0,0]) cylinder(d=d, h=n1-n0);
+  if(w==1) translate([u, fH-cw-n0, z]) rotate([90,0,0]) cylinder(d=d, h=n1-n0);
+  if(w==2) translate([cw+n0, u, z]) rotate([0,90,0]) cylinder(d=d, h=n1-n0);
+  if(w==3) translate([fW-cw-n0, u, z]) rotate([0,-90,0]) cylinder(d=d, h=n1-n0);
+}
+module wport(w,u0,z0,wd,ht){
+  r=2; n0=-cw-1; n1=1;
+  hull() for(du=[r,wd-r], dz=[r,ht-r]) wbox_c(w,u0+du,z0+dz,n0,n1,2*r);
+}
+module rails(b){   // 2 słupki z rowkiem 2 mm, od płyty do góry (płytkę wsuwa się od góry)
+  w=b[0]; a=b[1]; L=b[2]; zb=b[3];
+  difference(){
+    union(){ wbox(w, a-4-rl_cl, a+slot_d, -0.5, off_w+2, 0, cH-0.5);
+             wbox(w, a+L-slot_d, a+L+4+rl_cl, -0.5, off_w+2, 0, cH-0.5); }
+    wbox(w, a-rl_cl, a+slot_d+1, off_w-slot_w/2, off_w+slot_w/2, zb, cH+1);
+    wbox(w, a+L-slot_d-1, a+L+rl_cl, off_w-slot_w/2, off_w+slot_w/2, zb, cH+1);
+    // przód: tylko wąski ząb 1 mm, żeby nie zahaczać o złącza płytki
+    wbox(w, a-rl_cl+1, a+slot_d+1, off_w+slot_w/2-0.01, off_w+3, zb, cH+1);
+    wbox(w, a+L-slot_d-1, a+L+rl_cl-1, off_w+slot_w/2-0.01, off_w+3, zb, cH+1);
+  }
+}
+module wall_mounts(){
+  for(b=wall_boards) rails(b);
+  for(u=esp_holes_u) wcyl(0, u, esp_hole_z, -0.5, esp_box[2], 7);
+  for(h=lily_holes) wcyl(1, h[0], h[1], -0.5, lily[2], 6);
+  // podpórka LilyGO pod końcem z USB (płytka opiera się dolną krawędzią)
+  difference(){
+    wbox(1, lily[0]+4, lily[0]+10, -0.5, lily[2]+3, 0, lily[1]+3);
+    wbox(1, lily[0]+3, lily[0]+11, lily[2]-0.2, lily[2]+1.9, lily[1], lily[1]+4);
+  }
+}
+module wall_mount_holes(){
+  for(u=esp_holes_u) wbox_c(0, u, esp_hole_z, -1.2, esp_box[2]+1, 2.2);
+  for(h=lily_holes) wbox_c(1, h[0], h[1], -1.2, lily[2]+1, 1.7);
+}
 module wall_2d(len, ports){   // kratka ściany w płaszczyźnie (wzdłuż, z)
   difference(){
     lattice2d([fr+2, c_band_b], [len-fr-2, cH-c_band_t]);
@@ -321,22 +388,18 @@ module cage_ring(){
         cylinder(d=lid_post_d, h=lid_post_h);
         translate([0,0,-lid_post_d/2]) cylinder(d1=0.5, d2=lid_post_d, h=lid_post_d/2);
       }
+      wall_mounts();
       for(p=lid_posts) hull(){   // łącznik słupka ze ścianką
         translate([p[0], p[1], cH-lid_post_h]) cylinder(d=4, h=lid_post_h);
         translate([p[0], p[1] < fH/2 ? 0.5 : fH-0.5, cH-lid_post_h-4]) cube([4, 1, lid_post_h+4], center=false);
       }
     }
-    // kratka: dolna i górna ściana
-    for(y=[-1, fH-cw-1]) translate([0, y+cw+2, 0]) rotate([90,0,0]) linear_extrude(cw+4) wall_2d(fW, posts_x);
-    // lewa i prawa
-    for(x=[-1, fW-cw-1]) translate([x, 0, 0]) rotate([90,0,90]) linear_extrude(cw+2) wall_2d(fH, [fH/2]);
+    // kratka (tylko gdy ściany ażurowe)
+    if(!c_solid) for(y=[-1, fH-cw-1]) translate([0, y+cw+2, 0]) rotate([90,0,0]) linear_extrude(cw+4) wall_2d(fW, posts_x);
+    if(!c_solid) for(x=[-1, fW-cw-1]) translate([x, 0, 0]) rotate([90,0,90]) linear_extrude(cw+2) wall_2d(fH, [fH/2]);
     // otwory na porty
-    for(o=c_ports){
-      if(o[0]==0) translate([o[1], -1, o[2]]) rrect_xz(o[3], cw+2, o[4], 3);
-      if(o[0]==1) translate([o[1], fH-cw-1, o[2]]) rrect_xz(o[3], cw+2, o[4], 3);
-      if(o[0]==2) translate([-1, o[1]+o[3], o[2]]) rotate([0,0,-90]) rrect_xz(o[3], cw+2, o[4], 3);
-      if(o[0]==3) translate([fW-cw-1, o[1]+o[3], o[2]]) rotate([0,0,-90]) rrect_xz(o[3], cw+2, o[4], 3);
-    }
+    for(o=c_ports) wport(o[0], o[1], o[2], o[3], o[4]);
+    wall_mount_holes();
     // śruby R: przelot Ø2.8, łeb od góry
     for(p=frame_screws) translate([p[0], p[1], -1]) { cylinder(d=2.8, h=c_boss_h+2); translate([0,0,3+1]) cylinder(d=5.2, h=cH); }
     // piloty pod wkręty dekla
@@ -367,6 +430,18 @@ module lid_dt(extra=0){
 module lid_L(){ intersection(){ lid(); lid_dt(-clr/2); } }
 module lid_R(){ translate([-lid_cut,0,0]) difference(){ lid(); lid_dt(clr/2); } }
 
+
+module layout_parts(){   // bryły elektroniki do podglądu układu (z = od wierzchu płyty)
+  color([0.15,0.15,0.15]) translate(stk) cube([stkS[0], 44, stkS[2]]);                 // koszyk ogniw
+  color([0.1,0.3,0.7]) translate(stk+[0,44,0]) cube([stkS[0], 1.6, stkS[2]]);            // UPS
+  color([0.1,0.55,0.25]) translate(stk+[1,54,0]) cube([85, 1.6, 56]);                    // Pi
+  color([0.7,0.7,0.72]) translate(stk+[85,55.6,2]) cube([4, 16, 52]);                    // USB/LAN Pi
+  color([0.9,0.9,0.9]) translate([lid_win[0]+4, stk[1]+45.6, 50]) cube([40, 7, 6]);      // gniazda UPS
+  color([0.2,0.35,0.8]) translate([esp_box[0], cw+esp_box[2], esp_box[1]]) cube([56.8, 13.65, 33.1]);  // pudełko ESP32
+  color([0.1,0.1,0.1]) translate([lily[0], fH-cw-lily[2]-1.6, lily[1]]) cube([64.47, 1.6, 27]);       // LilyGO
+  color([0.9,0.9,0.95]) translate([lily[0]+10, fH-cw-lily[2]-1.6-4, lily[1]+6]) cube([33, 4, 19]);   // OLED
+  for(b=wall_boards) color([0.1,0.45,0.2]) wbox(b[0], b[1], b[1]+b[2], off_w-0.8, off_w+0.8, b[3], b[3]+b[4]);
+}
 if(part=="frame") frame();
 else if(part=="frame_L") frame_L();
 else if(part=="frame_R") frame_R();
@@ -382,6 +457,7 @@ else if(part=="cage_R") cage_R();
 else if(part=="lid") lid();
 else if(part=="lid_L") lid_L();
 else if(part=="lid_R") lid_R();
+else if(part=="layout") { color([0.35,0.45,0.2]) translate([0,0,-pT]) plate(); color([0.95,0.6,0.62]) cage_ring(); layout_parts(); }
 else if(part=="cage_preview") { color([0.35,0.45,0.2]) plate(); color([0.95,0.5,0.55]) translate([0,0,pT]) cage_ring(); color([0.8,0.8,0.85,0.8]) translate([0,0,pT+cH+15]) lid(); }
 else if(part=="hump_print") translate([0,hH,hD]) rotate([180,0,0]) hump();   // dachem do stołu
 else rotate([90,0,0]) {

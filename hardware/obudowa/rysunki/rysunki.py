@@ -382,7 +382,75 @@ def display_sheet():
           "Do sprawdzenia suwmiarką")
     return fig
 
-figs = [("1_ramka", frame_sheet()), ("1b_ramka_boki", frame_side_sheet()), ("2_plyta", plate_sheet()), ("4_garb", hump_sheet()), ("5_koszyk", cage_sheet()), ("3_ekran_do_sprawdzenia", display_sheet())]
+
+# =============================== UKŁAD WNĘTRZA v4 ===============================
+stk, stkS = (110, 43), (88, 72, 56)
+off_w = 10
+wall_boards = [(0, 88, 58, 14, 20, "Sonoff ZBDongle-E"), (0, 150, 41, 14, 16, "nRF24 PA+LNA"), (2, 46, 28, 20, 15, "CC1101")]
+esp_box = (6, 10, 4); lily = (14, 10, 12)
+v4_ports = [(3, stk[1]+53, 4, 21, 54, "USB+LAN Pi"), (2, 3.7, 20, 14, 13, "USB ESP32"), (2, 97, 22, 14, 16, "USB LilyGO")]
+v4_lid_win = (122, 80, 50, 20)
+def layout_sheet():
+    fig = sheet("UKŁAD WNĘTRZA – pełne boki, mocowania na ścianach (v4)",
+                "Widok od tyłu (bez dekla), z = wysokość nad płytą. Powietrze: siatka Ø3 w płycie (od spodu) + krata w deklu. "
+                "Płytki bez otworów wsuwane od góry w prowadnice (rowek 2 mm, 10 mm od ściany).")
+    ax = fig.add_axes([0.03, 0.40, 0.55, 0.52]); ax.set_aspect("equal"); ax.axis("off")
+    ax.set_title("Widok z góry (od tyłu)", fontsize=9, loc="left")
+    ax.set_xlim(-25, fW+15); ax.set_ylim(-25, fH+12)
+    rrect(ax, 0, 0, fW, fH, fr, lw=1.3); rrect(ax, cw, cw, fW-2*cw, fH-2*cw, fr-cw, lw=0.6)
+    for x, y in frame_screws: ax.add_patch(Circle((x, y), 3.75, fc="#f4e3c3", ec="black", lw=0.5))
+    ax.add_patch(Rectangle(stk, stkS[0], stkS[1], fc="#ddd", ec="black", lw=0.8))
+    ax.text(stk[0]+stkS[0]/2, stk[1]+22, "Pi 5 + UPS HAT (E)\nstoi na boku 88×72×56\n(pozycja ZE ZDJĘĆ – sprawdź)", fontsize=7, ha="center", va="center")
+    ax.add_patch(Rectangle((stk[0]+1, stk[1]+54), 85, 1.6, fc="#2a8a4a", ec="none"))
+    ax.add_patch(Rectangle((v4_lid_win[0], v4_lid_win[1]), v4_lid_win[2], v4_lid_win[3], fc="none", ec="#c33", ls="--", lw=0.9))
+    ax.text(v4_lid_win[0]+v4_lid_win[2]/2, v4_lid_win[1]+v4_lid_win[3]+2, "okno w deklu: USB-C + włącznik UPS", fontsize=6, color="#c33", ha="center")
+    ax.add_patch(Rectangle((esp_box[0], cw+esp_box[2]), 56.8, 13.65, fc="#c9d6f2", ec="black", lw=0.8))
+    ax.text(esp_box[0]+28, cw+esp_box[2]+7, "ESP32 w pudełku", fontsize=6.5, ha="center", va="center")
+    ax.add_patch(Rectangle((lily[0], fH-cw-lily[2]-1.6), 64.47, 1.6, fc="black"))
+    ax.text(lily[0]+32, fH-cw-lily[2]-6, "LilyGO T3 (2 śruby M2)", fontsize=6.5, ha="center")
+    for w, a, L, zb, H, n in wall_boards:
+        if w == 0: ax.add_patch(Rectangle((a, cw+off_w-0.8), L, 1.6, fc="#2a8a4a")); ax.text(a+L/2, cw+off_w+3, n, fontsize=6, ha="center")
+        if w == 2: ax.add_patch(Rectangle((cw+off_w-0.8, a), 1.6, L, fc="#2a8a4a")); ax.text(cw+off_w+3, a+L/2, n, fontsize=6, va="center", rotation=90)
+    for w, u, z, wd, ht, n in v4_ports:
+        if w == 2: ax.add_patch(Rectangle((-1, u), cw+2, wd, fc="#c33"))
+        if w == 3: ax.add_patch(Rectangle((fW-cw-1, u), cw+2, wd, fc="#c33"))
+    hdim(ax, 0, fW, 0, -18, f"{fW:.2f}"); vdim(ax, 0, fH, 0, -16, f"{fH:.2f}")
+    hdim(ax, 0, stk[0], stk[1], stk[1]-6, f"{stk[0]}"); vdim(ax, 0, stk[1], stk[0]+stkS[0], stk[0]+stkS[0]+5, f"{stk[1]}")
+    # rozwinięte ściany
+    def wall(rect, w, title, L):
+        ax = fig.add_axes(rect); ax.set_aspect("equal"); ax.axis("off"); ax.set_title(title, fontsize=8.5, loc="left")
+        ax.set_xlim(-12, L+8); ax.set_ylim(-12, cH+8); rrect(ax, 0, 0, L, cH, 0, lw=1.1)
+        for wb in wall_boards:
+            if wb[0] == w:
+                _, a, Lb, zb, H, n = wb
+                for x0 in (a-4.3, a+Lb-1.6): ax.add_patch(Rectangle((x0, 0), 5.9, cH-0.5, fc="#f6d1d4", ec="black", lw=0.4))
+                ax.add_patch(Rectangle((a, zb), Lb, H, fc="#bfe3c8", ec="#2a8a4a", lw=0.8)); ax.text(a+Lb/2, zb+H/2, f"{n}\n{Lb}×{H}", fontsize=6, ha="center", va="center")
+                hdim(ax, 0, a, zb, zb-4, f"{a}") if a < 120 else None
+        for pw, u, z, wd, ht, n in v4_ports:
+            if pw == w:
+                rrect(ax, u, z, wd, ht, 2, fc="#fde2e2", ec="#c33"); ax.text(u+wd/2, z+ht+2, n, fontsize=6, color="#c33", ha="center")
+                hdim(ax, 0, u, 0, -6, f"{u:.1f}"); hdim(ax, u, u+wd, z, z-3, f"{wd}"); vdim(ax, 0, z, u+wd, u+wd+3, f"{z}"); vdim(ax, z, z+ht, u+wd, u+wd+7, f"{ht}")
+        if w == 0:
+            ax.add_patch(Rectangle((esp_box[0], esp_box[1]), 56.8, 33.1, fc="#c9d6f2", ec="black", lw=0.6))
+            for u in (esp_box[0]+16.12, esp_box[0]+40.12): ax.add_patch(Circle((u, esp_box[1]+16.55), 3.5, fc="#f6d1d4", ec="black", lw=0.5))
+            ax.text(esp_box[0]+28, esp_box[1]+27, "ESP32 pudełko\n2 tulejki Ø7 ×4, co 24", fontsize=6, ha="center")
+        if w == 1:
+            ax.add_patch(Rectangle((lily[0], lily[1]), 64.47, 27, fc="#ccc", ec="black", lw=0.6))
+            for z in (lily[1]+29-3.41, lily[1]+29-25.56): ax.add_patch(Circle((lily[0]+64.47-2.56, z), 3, fc="#f6d1d4", ec="black", lw=0.5))
+            ax.text(lily[0]+30, lily[1]+13, "LilyGO T3 64.5×27\n2 tulejki Ø6 ×12, M2", fontsize=6, ha="center", va="center")
+        vdim(ax, 0, cH, 0, -6, f"{cH}")
+    wall([0.60, 0.70, 0.38, 0.22], 0, "Ściana dolna (y=0) – od środka, u = x", fW)
+    wall([0.60, 0.46, 0.38, 0.22], 1, "Ściana górna (y=fH) – od środka, u = x", fW)
+    wall([0.03, 0.06, 0.30, 0.30], 2, "Ściana lewa (x=0) – u = y", fH)
+    wall([0.34, 0.06, 0.30, 0.30], 3, "Ściana prawa (x=fW) – u = y", fH)
+    fig.text(0.67, 0.08, "Do sprawdzenia przed drukiem:\n"
+             "1. Pakiet Pi+UPS: x 110..198, y 43..115 (ze zdjęć).\n   Pi od strony górnej ściany, USB/LAN w prawą.\n"
+             "2. Wymiary płytek w prowadnicach:\n   Sonoff 58×20, nRF24 41×16, CC1101 28×15\n   (luz 0.3 mm na stronę).\n"
+             "3. Gniazda UPS pod oknem w deklu.\n\n"
+             "Wkręty: ESP32 2× M2.5×8, LilyGO 2× M2×6.\nPrawy górny słupek dekla usunięty (otwór USB/LAN).", fontsize=8, va="bottom")
+    return fig
+
+figs = [("6_uklad_wnetrza", layout_sheet()), ("1_ramka", frame_sheet()), ("1b_ramka_boki", frame_side_sheet()), ("2_plyta", plate_sheet()), ("4_garb", hump_sheet()), ("5_koszyk", cage_sheet()), ("3_ekran_do_sprawdzenia", display_sheet())]
 with PdfPages(os.path.join(OUT, "rysunki.pdf")) as pdf:
     for name, f in figs:
         f.savefig(os.path.join(OUT, f"{name}.png"), dpi=130)
